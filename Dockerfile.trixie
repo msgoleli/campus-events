@@ -159,8 +159,8 @@ HEALTHCHECK --interval=30s --timeout=3s --retries=1 \
 # Anzeige bei "docker inspect ..."
 # https://specs.opencontainers.org/image-spec/annotations
 # https://spdx.org/licenses
-LABEL org.opencontainers.image.title="buch" \
-  org.opencontainers.image.description="Appserver buch mit Basis-Image (Debian) trixie-slim" \
+LABEL org.opencontainers.image.title="Campus Events API" \
+  org.opencontainers.image.description="REST- und GraphQL-API für Campus-Veranstaltungen" \
   org.opencontainers.image.version="2026.10.1-trixie" \
   org.opencontainers.image.licenses="GPL-3.0-or-later" \
   org.opencontainers.image.authors="Juergen.Zimmermann@h-ka.de"

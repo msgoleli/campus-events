@@ -23,20 +23,19 @@ hide circle
 ' evtl. Prbleme mit Kraehenfuessen vermeiden
 skinparam linetype ortho
 
-entity "Buch" {
+entity "Veranstaltung" {
   * id: integer <<generated>>
   --
   * version: integer
-  * isbn: text
-  * rating: number
+  * veranstaltungsnummer: text
+  * bewertung: number
   * art: text
-  * preis: number
+  * eintrittspreis: number
   * rabatt: number
-  * lieferbar: boolean
+  * anmeldungOffen: boolean
     datum: date
     homepage: text
-  * **titel_id**: integer <<FK>>
-    schlagwoerter: text
+    **schlagwoerter**: json
   * erzeugt: timestamp
   * aktualisiert: timestamp
 }
@@ -46,6 +45,7 @@ entity "Titel" {
   --
   * titel: text
     untertitel: text
+  * **veranstaltung_id**: integer <<FK, unique>>
 }
 
 entity "Abbildung" {
@@ -53,11 +53,21 @@ entity "Abbildung" {
   --
   * beschriftung: text
     contentType: text
-  * **buch_id**: integer <<FK>>
+  * **veranstaltung_id**: integer <<FK>>
 }
 
-Buch ||..|| Titel
-Buch ||..o{ Abbildung
+entity "Veranstaltungsdatei" {
+  * id: integer <<generated>>
+  --
+  * data: bytea
+  * filename: text
+  * mimetype: text
+  * **veranstaltung_id**: integer <<FK>>
+}
+
+Veranstaltung ||..o| Titel
+Veranstaltung ||..o{ Abbildung
+Veranstaltung ||..o| Veranstaltungsdatei
 
 footer (c) Jürgen Zimmermann
 
