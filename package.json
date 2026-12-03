@@ -1,11 +1,13 @@
 {
-  "name": "buch",
+  "name": "campus-events-api",
   "version": "2026.10.1",
   "private": true,
-  "description": "Beispiel",
+  "description": "REST- und GraphQL-API für Campus-Veranstaltungen",
   "keywords": [
+    "Campus",
     "GraphQL",
     "Hono",
+    "Veranstaltungen",
     "Integrationstests",
     "JWT",
     "Keycloak",
