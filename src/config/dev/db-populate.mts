@@ -32,8 +32,8 @@ const activated = config.db?.populate === true;
 
 const dbURL = new URL('postgresql/', configURL);
 
-// PrismaClient fuer DB "buch" (siehe Umgebungsvariable DATABASE_URL in ".env")
-// d.h. mit PostgreSQL-User "buch" und Schema "buch"
+// PrismaClient fuer die lokale Campus-Events-DB (siehe DATABASE_URL in ".env")
+// d.h. mit dem konfigurierten PostgreSQL-User und Schema "campus_events"
 // aber OHNE Logging der Queries
 const prisma: PrismaClient = new PrismaClient({
     adapter,

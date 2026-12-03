@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { type BuchUpdate, update } from './buch-write-service.mts';
-import { Buchart, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
+import { type VeranstaltungUpdate, update } from './veranstaltung-write-service.mts';
+import { Veranstaltungsart, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
 const { updateMock, transactionMock, findUniqueMock } = vi.hoisted(() => {
     return {
-        updateMock: vi.fn<Prisma.BuchDelegate['update']>(),
+        updateMock: vi.fn<Prisma.VeranstaltungDelegate['update']>(),
         transactionMock: vi.fn<PrismaClient['$transaction']>(),
-        findUniqueMock: vi.fn<PrismaClient['buch']['findUnique']>(),
+        findUniqueMock: vi.fn<PrismaClient['veranstaltung']['findUnique']>(),
     };
 });
 
@@ -31,7 +31,7 @@ const { updateMock, transactionMock, findUniqueMock } = vi.hoisted(() => {
 vi.mock(import('../../config/prisma-client.mts'), () => {
     return {
         prismaClient: {
-            buch: {
+            veranstaltung: {
                 update: updateMock,
                 findUnique: findUniqueMock,
             },
@@ -40,32 +40,32 @@ vi.mock(import('../../config/prisma-client.mts'), () => {
     };
 });
 
-const buch: BuchUpdate = {
-    isbn: '978-0-201-63361-0',
-    rating: 5,
-    art: Buchart.HARDCOVER,
-    preis: new Prisma.Decimal(3333),
+const veranstaltung: VeranstaltungUpdate = {
+    veranstaltungsnummer: '978-0-201-63361-0',
+    bewertung: 5,
+    art: Veranstaltungsart.WORKSHOP,
+    eintrittspreis: new Prisma.Decimal(3333),
     rabatt: new Prisma.Decimal(0.33),
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: new Date('2026-03-03'),
     homepage: 'https://update.com',
-    schlagwoerter: ['JAVASCRIPT'],
+    schlagwoerter: ['CAMPUS'],
 };
 
 // oxlint-disable-next-line max-lines-per-function
-describe('buch-write-service: update', () => {
+describe('veranstaltung-write-service: update', () => {
     beforeEach(() => {
         transactionMock.mockImplementation(
             async (transactionBody: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
                 await transactionBody({
-                    buch: {
+                    veranstaltung: {
                         update: updateMock,
                     },
                 } as unknown as Prisma.TransactionClient),
         );
     });
 
-    test('Buch aktualisieren', async () => {
+    test('Veranstaltung aktualisieren', async () => {
         // given
         const id = 1;
         const versionVorher = '"0"';
@@ -73,25 +73,25 @@ describe('buch-write-service: update', () => {
             id: 11,
             titel: 'Titel',
             untertitel: 'Untertitel',
-            buchId: id,
+            veranstaltungId: id,
         };
-        const buchFound = { ...buch, id, version: 0, titel };
-        const buchUpdated = { ...buch, id, version: 1 };
+        const veranstaltungFound = { ...veranstaltung, id, version: 0, titel };
+        const veranstaltungUpdated = { ...veranstaltung, id, version: 1 };
 
-        // return von prismaClient.buch.findUnique()
-        findUniqueMock.mockResolvedValueOnce(buchFound as any);
+        // return von prismaClient.veranstaltung.findUnique()
+        findUniqueMock.mockResolvedValueOnce(veranstaltungFound as any);
 
-        // return von tx.buch.update()
-        updateMock.mockResolvedValue(buchUpdated as any);
+        // return von tx.veranstaltung.update()
+        updateMock.mockResolvedValue(veranstaltungUpdated as any);
 
         // when
-        const idResult = await update({ id, buch, version: versionVorher });
+        const idResult = await update({ id, veranstaltung, version: versionVorher });
 
         // then
         expect(idResult).toBe(id);
     });
 
-    test('Buch aktualisieren: alte Version', async () => {
+    test('Veranstaltung aktualisieren: alte Version', async () => {
         // given
         const id = 1;
         const version = '"0"';
@@ -99,38 +99,38 @@ describe('buch-write-service: update', () => {
             id: 11,
             titel: 'Titel',
             untertitel: 'Untertitel',
-            buchId: id,
+            veranstaltungId: id,
         };
-        const buchFound = { ...buch, id, version: 1, titel };
+        const veranstaltungFound = { ...veranstaltung, id, version: 1, titel };
 
-        // return von prismaClient.buch.findUnique()
-        findUniqueMock.mockResolvedValueOnce(buchFound as any);
+        // return von prismaClient.veranstaltung.findUnique()
+        findUniqueMock.mockResolvedValueOnce(veranstaltungFound as any);
 
         // when / then
-        await expect(update({ id, buch, version })).rejects.toThrow(
+        await expect(update({ id, veranstaltung, version })).rejects.toThrow(
             `Die Versionsnummer ${version.slice(1, -1)} ist nicht aktuell.`,
         );
     });
 
-    test('Buch aktualisieren: ungueltige Version', async () => {
+    test('Veranstaltung aktualisieren: ungueltige Version', async () => {
         // given
         const id = 1;
         const version = '0';
 
         // when / then
-        await expect(update({ id, buch, version })).rejects.toThrow(
+        await expect(update({ id, veranstaltung, version })).rejects.toThrow(
             `Die Versionsnummer ${version} ist ungueltig`,
         );
     });
 
-    test('Buch aktualisieren: ohne id', async () => {
+    test('Veranstaltung aktualisieren: ohne id', async () => {
         // given
         const id = undefined;
         const version = '"0"';
 
         // when / then
-        await expect(update({ id, buch, version })).rejects.toThrow(
-            'Es gibt kein Buch mit der ID undefined',
+        await expect(update({ id, veranstaltung, version })).rejects.toThrow(
+            'Es gibt kein Veranstaltung mit der ID undefined',
         );
     });
 });

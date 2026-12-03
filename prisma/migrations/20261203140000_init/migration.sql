@@ -7,7 +7,7 @@ CREATE TABLE "campus_events"."veranstaltung" (
     "version" INTEGER NOT NULL DEFAULT 0,
     "veranstaltungsnummer" VARCHAR(24) NOT NULL UNIQUE,
     "bewertung" INTEGER NOT NULL CHECK ("bewertung" BETWEEN 0 AND 5),
-    "art" "campus_events"."Veranstaltungsart" NOT NULL,
+    "art" "campus_events"."Veranstaltungsart",
     "eintrittspreis" DECIMAL(8,2) NOT NULL CHECK ("eintrittspreis" >= 0),
     "rabatt" DECIMAL(4,3) NOT NULL DEFAULT 0 CHECK ("rabatt" >= 0 AND "rabatt" < 1),
     "anmeldung_offen" BOOLEAN NOT NULL DEFAULT FALSE,

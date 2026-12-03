@@ -16,11 +16,11 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { type BuchNeuType } from '../../src/buch/router/buch-validation.mts';
+import { type VeranstaltungNeuType } from '../../src/veranstaltung/router/veranstaltung-validation.mts';
 import { type Options } from 'k6/options';
 // @ts-expect-error https://github.com/grafana/k6-jslib-testing
 import { expect } from 'https://jslib.k6.io/k6-testing/0.6.1/index.js';
-import { generateISBN } from './isbn_generate.ts';
+import { generateVeranstaltungsnummer } from './veranstaltungsnummer_generate.ts';
 import http from 'k6/http';
 import { sleep } from 'k6';
 
@@ -33,24 +33,24 @@ const dbPopulateUrl = `${baseUrl}/dev/db_populate`;
 const ids = [1, 20, 30, 40, 50, 60, 70, 80, 90];
 const titelArray = ['a', 'l', 't', 'i', 'v'];
 const titelNichtVorhanden = ['qqq', 'xxx', 'yyy', 'zzz'];
-const isbns = [
-    '978-3-897-22583-1',
-    '978-3-827-31552-6',
-    '978-0-201-63361-0',
-    '978-0-007-09732-6',
-    '978-3-824-40481-0',
-    '978-3-540-43081-0',
+const veranstaltungsnummers = [
+    'CAMP-2026-001',
+    'CAMP-2026-020',
+    'CAMP-2026-030',
+    'CAMP-2026-040',
+    'CAMP-2026-050',
+    'CAMP-2026-060',
 ];
-const schlagwoerter = ['javascript', 'typescript', 'java', 'python'];
-const neuesBuch: Omit<BuchNeuType, 'datum'> & {
+const schlagwoerter = ['campus', 'technik', 'kultur', 'karriere'];
+const neuesVeranstaltung: Omit<VeranstaltungNeuType, 'datum'> & {
     datum: string;
 } = {
-    isbn: 'TBD',
-    rating: 1,
-    art: 'HARDCOVER',
-    preis: 111.11,
+    veranstaltungsnummer: 'TBD',
+    bewertung: 1,
+    art: 'WORKSHOP',
+    eintrittspreis: 111.11,
     rabatt: 0.011,
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: '2025-02-28T00:00:00Z',
     homepage: 'https://post.rest',
     schlagwoerter: [],
@@ -133,8 +133,8 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        get_isbn: {
-            exec: 'getByISBN',
+        get_veranstaltungsnummer: {
+            exec: 'getByVeranstaltungsnummer',
             executor: 'ramping-vus',
             stages: [
                 { target: 10, duration: rampUpDuration },
@@ -151,8 +151,8 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        post_buch: {
-            exec: 'postBuch',
+        post_veranstaltung: {
+            exec: 'postVeranstaltung',
             executor: 'ramping-vus',
             stages: [
                 { target: 3, duration: rampUpDuration },
@@ -160,8 +160,8 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        query_buch: {
-            exec: 'queryBuch',
+        query_veranstaltung: {
+            exec: 'queryVeranstaltung',
             executor: 'ramping-vus',
             stages: [
                 { target: 3, duration: rampUpDuration },
@@ -169,8 +169,8 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        query_buecher: {
-            exec: 'queryBuecher',
+        query_veranstaltungen: {
+            exec: 'queryVeranstaltungen',
             executor: 'ramping-vus',
             stages: [
                 { target: 5, duration: rampUpDuration },
@@ -178,8 +178,8 @@ export const options: Options = {
                 { target: 0, duration: rampDownDuration },
             ],
         },
-        query_buecher_nicht_vorhanden: {
-            exec: 'queryBuecherNichtVorhanden',
+        query_veranstaltungen_nicht_vorhanden: {
+            exec: 'queryVeranstaltungenNichtVorhanden',
             executor: 'ramping-vus',
             stages: [
                 { target: 2, duration: rampUpDuration },
@@ -216,8 +216,8 @@ export const options: Options = {
 
 // GET /rest/<id>
 export function getById() {
-    // https://stackoverflow.com/questions/4550505/getting-a-random-value-from-a-javascript-array
-    // alternativ: https://jslib.k6.io und https://grafana.com/docs/k6/latest/javascript-api/jslib/utils
+    // https://stackoverflow.com/questions/4550505/getting-a-random-value-from-a-campus-array
+    // alternativ: https://jslib.k6.io und https://grafana.com/docs/k6/latest/campus-api/jslib/utils
     const id = ids[Math.floor(Math.random() * ids.length)]; // zwischen 0 und 1
     const response = http.get(`${restUrl}/${id}`);
 
@@ -232,7 +232,7 @@ export function getById() {
 
 // GET /rest/<id> mit If-None-Match
 export function getByIdNotModified() {
-    // https://stackoverflow.com/questions/4550505/getting-a-random-value-from-a-javascript-array
+    // https://stackoverflow.com/questions/4550505/getting-a-random-value-from-a-campus-array
     const id = ids[Math.floor(Math.random() * ids.length)]; // zwischen 0 und 1
     const headers: Record<string, string> = {
         'If-None-Match': '"0"',
@@ -257,7 +257,7 @@ export function getByTitel() {
 // 404 GET /rest?title=<value>
 // Statuscodes mit 4xx und 5xx fuehren zu http_req_failed
 // https://grafana.com/docs/k6/latest/using-k6/metrics/create-custom-metrics
-// https://grafana.com/docs/k6/latest/javascript-api/k6-metrics/counter
+// https://grafana.com/docs/k6/latest/campus-api/k6-metrics/counter
 export function getByTitelNichtVorhanden() {
     const titel = titelNichtVorhanden[Math.floor(Math.random() * titelNichtVorhanden.length)];
     const response = http.get(`${restUrl}?titel=${titel}`);
@@ -266,10 +266,10 @@ export function getByTitelNichtVorhanden() {
     sleep(1);
 }
 
-// GET /rest?isbn=<value>
-export function getByISBN() {
-    const isbn = isbns[Math.floor(Math.random() * isbns.length)];
-    const response = http.get(`${restUrl}?isbn=${isbn}`);
+// GET /rest?veranstaltungsnummer=<value>
+export function getByVeranstaltungsnummer() {
+    const veranstaltungsnummer = veranstaltungsnummers[Math.floor(Math.random() * veranstaltungsnummers.length)];
+    const response = http.get(`${restUrl}?veranstaltungsnummer=${veranstaltungsnummer}`);
 
     const { status, headers } = response;
     expect(status).toBe(200);
@@ -289,11 +289,11 @@ export function getBySchlagwort() {
 }
 
 // POST /rest
-export function postBuch() {
+export function postVeranstaltung() {
     const schlagwort = schlagwoerter[Math.floor(Math.random() * schlagwoerter.length)];
-    const buch = { ...neuesBuch };
-    buch['isbn'] = generateISBN();
-    buch['schlagwoerter'] = [schlagwort?.toUpperCase() ?? 'N/A'];
+    const veranstaltung = { ...neuesVeranstaltung };
+    veranstaltung['veranstaltungsnummer'] = generateVeranstaltungsnummer();
+    veranstaltung['schlagwoerter'] = [schlagwort?.toUpperCase() ?? 'N/A'];
 
     const body = {
         username: 'admin',
@@ -307,7 +307,7 @@ export function postBuch() {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
     };
-    const response = http.post(restUrl, JSON.stringify(buch), {
+    const response = http.post(restUrl, JSON.stringify(veranstaltung), {
         headers: requestHeaders,
     });
 
@@ -317,19 +317,19 @@ export function postBuch() {
     sleep(1);
 }
 
-// POST /graphql query "buch"
-export function queryBuch() {
+// POST /graphql query "veranstaltung"
+export function queryVeranstaltung() {
     const id = ids[Math.floor(Math.random() * ids.length)];
     const body = {
         query: `
             {
-                buch(id: "${id}") {
+                veranstaltung(id: "${id}") {
                     version
-                    isbn
-                    rating
+                    veranstaltungsnummer
+                    bewertung
                     art
-                    preis
-                    lieferbar
+                    eintrittspreis
+                    anmeldungOffen
                     datum
                     homepage
                     schlagwoerter
@@ -353,13 +353,13 @@ export function queryBuch() {
     sleep(1);
 }
 
-// POST /graphql query "buecher"
-export function queryBuecher() {
+// POST /graphql query "veranstaltungen"
+export function queryVeranstaltungen() {
     const titel = titelArray[Math.floor(Math.random() * titelArray.length)];
     const body = {
         query: `
             {
-                buecher(suchparameter: {
+                veranstaltungen(suchparameter: {
                     titel: "${titel}"
                 }) {
                     art
@@ -383,12 +383,12 @@ export function queryBuecher() {
     sleep(1);
 }
 
-// POST /graphql query "buecher" nicht gefunden
-export function queryBuecherNichtVorhanden() {
+// POST /graphql query "veranstaltungen" nicht gefunden
+export function queryVeranstaltungenNichtVorhanden() {
     const body = {
         query: `
             {
-                buecher(suchparameter: {
+                veranstaltungen(suchparameter: {
                     titel: "NICHT_VORHANDEN"
                 }) {
                     schlagwoerter

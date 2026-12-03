@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import { type AxiosResponse, HttpStatusCode } from 'axios';
-import { Buchart, type Prisma } from '../../../src/generated/prisma/client.ts';
+import { Veranstaltungsart, type Prisma } from '../../../src/generated/prisma/client.ts';
 import { describe, expect, test } from 'vitest';
 import { CONTENT_TYPE } from '../constants.mts';
 import { type GraphQLQuery } from './graphql.mts';
 import { client } from './client.mts';
 
-export type BuchDTO = Omit<
-    Prisma.BuchGetPayload<{
+export type VeranstaltungDTO = Omit<
+    Prisma.VeranstaltungGetPayload<{
         include: {
             titel: true;
         };
@@ -30,16 +30,16 @@ export type BuchDTO = Omit<
     'aktualisiert' | 'erzeugt' | 'rabatt'
 >;
 
-type BuchSuccessType = { data: { buch: BuchDTO }; errors?: undefined };
-type BuecherSuccessType = { data: { buecher: BuchDTO[] }; errors?: undefined };
+type VeranstaltungSuccessType = { data: { veranstaltung: VeranstaltungDTO }; errors?: undefined };
+type VeranstaltungenSuccessType = { data: { veranstaltungen: VeranstaltungDTO[] }; errors?: undefined };
 
 export type ErrorsType = {
     message: string;
     path: string[];
     extensions: { code: string };
 }[];
-type BuchErrorsType = { data: { buch: null }; errors: ErrorsType };
-type BuecherErrorsType = { data: { buecher: null }; errors: ErrorsType };
+type VeranstaltungErrorsType = { data: { veranstaltung: null }; errors: ErrorsType };
+type VeranstaltungenErrorsType = { data: { veranstaltungen: null }; errors: ErrorsType };
 
 // -----------------------------------------------------------------------------
 // T e s t d a t e n
@@ -48,27 +48,27 @@ const ids = [1, 20];
 
 const titelArray = ['a', 'l', 't'];
 const titelNichtVorhanden = ['xxx', 'yyy', 'zzz'];
-const isbns = ['978-3-897-22583-1', '978-3-827-31552-6', '978-0-201-63361-0'];
-const ratingMin = [3, 4];
-const ratingNichtVorhanden = 99;
+const veranstaltungsnummers = ['CAMP-2026-001', 'CAMP-2026-020', 'CAMP-2026-030'];
+const bewertungMin = [3, 4];
+const bewertungNichtVorhanden = 99;
 
 // -----------------------------------------------------------------------------
 // T e s t s
 // -----------------------------------------------------------------------------
 // Test-Suite
 describe('GraphQL Queries', () => {
-    test.concurrent.each(ids)('Buch zu ID %i', async (id) => {
+    test.concurrent.each(ids)('Veranstaltung zu ID %i', async (id) => {
         // given
         const query: GraphQLQuery = {
             query: `
                 {
-                    buch(id: "${id}") {
+                    veranstaltung(id: "${id}") {
                         version
-                        isbn
-                        rating
+                        veranstaltungsnummer
+                        bewertung
                         art
-                        preis
-                        lieferbar
+                        eintrittspreis
+                        anmeldungOffen
                         datum
                         homepage
                         schlagwoerter
@@ -82,7 +82,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuchSuccessType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -98,20 +98,20 @@ describe('GraphQL Queries', () => {
 
         expect(graphQLData).toBeDefined();
 
-        const { buch } = graphQLData;
+        const { veranstaltung } = graphQLData;
 
-        expect(buch.titel?.titel).toMatch(/^\w/u);
-        expect(buch.version).toBeGreaterThan(-1);
-        expect(buch.id).toBeUndefined();
+        expect(veranstaltung.titel?.titel).toMatch(/^\w/u);
+        expect(veranstaltung.version).toBeGreaterThan(-1);
+        expect(veranstaltung.id).toBeUndefined();
     });
 
-    test.concurrent('Buch zu nicht-vorhandener ID', async () => {
+    test.concurrent('Veranstaltung zu nicht-vorhandener ID', async () => {
         // given
         const id = '999999';
         const query: GraphQLQuery = {
             query: `
                 {
-                    buch(id: "${id}") {
+                    veranstaltung(id: "${id}") {
                         titel {
                             titel
                         }
@@ -121,7 +121,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuchErrorsType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungErrorsType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -137,19 +137,19 @@ describe('GraphQL Queries', () => {
         const [error] = errors;
         const { message, path, extensions } = error!;
 
-        expect(message).toBe(`Es gibt kein Buch mit der ID ${id}.`);
+        expect(message).toBe(`Es gibt kein Veranstaltung mit der ID ${id}.`);
         expect(path).toBeDefined();
-        expect(path![0]).toBe('buch');
+        expect(path![0]).toBe('veranstaltung');
         expect(extensions).toBeDefined();
         expect(extensions!.code).toBe('BAD_USER_INPUT');
     });
 
-    test.concurrent.each(titelArray)('Buecher zu Teil-Titel %s', async (titel) => {
+    test.concurrent.each(titelArray)('Veranstaltungen zu Teil-Titel %s', async (titel) => {
         // given
         const query: GraphQLQuery = {
             query: `
                     {
-                        buecher(input: {
+                        veranstaltungen(input: {
                             titel: "${titel}"
                         }) {
                             titel {
@@ -161,7 +161,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuecherSuccessType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -177,25 +177,25 @@ describe('GraphQL Queries', () => {
 
         expect(graphQlData).toBeDefined();
 
-        const { buecher } = graphQlData;
+        const { veranstaltungen } = graphQlData;
 
-        expect(buecher).not.toHaveLength(0);
+        expect(veranstaltungen).not.toHaveLength(0);
 
-        buecher
-            .map((buch) => buch.titel)
+        veranstaltungen
+            .map((veranstaltung) => veranstaltung.titel)
             .forEach((tit) =>
                 expect(tit?.titel?.toLowerCase()).toStrictEqual(expect.stringContaining(titel)),
             );
     });
 
     test.concurrent.each(titelNichtVorhanden)(
-        'Buch zu nicht vorhandenem Titel %s',
+        'Veranstaltung zu nicht vorhandenem Titel %s',
         async (titel) => {
             // given
             const query: GraphQLQuery = {
                 query: `
                     {
-                        buecher(input: {
+                        veranstaltungen(input: {
                             titel: "${titel}"
                         }) {
                             art
@@ -208,7 +208,7 @@ describe('GraphQL Queries', () => {
             };
 
             // when
-            const response: AxiosResponse<BuecherErrorsType> = await client.post('', query);
+            const response: AxiosResponse<VeranstaltungenErrorsType> = await client.post('', query);
 
             // then
             const { data, status } = response;
@@ -224,23 +224,23 @@ describe('GraphQL Queries', () => {
             const [error] = errors;
             const { message, path, extensions } = error!;
 
-            expect(message).toMatch(/^Keine Buecher gefunden:/u);
+            expect(message).toMatch(/^Keine Veranstaltungen gefunden:/u);
             expect(path).toBeDefined();
-            expect(path![0]).toBe('buecher');
+            expect(path![0]).toBe('veranstaltungen');
             expect(extensions).toBeDefined();
             expect(extensions!.code).toBe('BAD_USER_INPUT');
         },
     );
 
-    test.concurrent.each(isbns)('Buch zu ISBN-Nummer %s', async (isbnExpected) => {
+    test.concurrent.each(veranstaltungsnummers)('Veranstaltung zu Veranstaltungsnummer %s', async (veranstaltungsnummerExpected) => {
         // given
         const query: GraphQLQuery = {
             query: `
                     {
-                        buecher(input: {
-                            isbn: "${isbnExpected}"
+                        veranstaltungen(input: {
+                            veranstaltungsnummer: "${veranstaltungsnummerExpected}"
                         }) {
-                            isbn
+                            veranstaltungsnummer
                             titel {
                                 titel
                             }
@@ -250,7 +250,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuecherSuccessType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -266,29 +266,29 @@ describe('GraphQL Queries', () => {
 
         expect(graphQlData).toBeDefined();
 
-        const { buecher } = graphQlData;
+        const { veranstaltungen } = graphQlData;
 
-        expect(buecher).not.toHaveLength(0);
-        expect(buecher).toHaveLength(1);
+        expect(veranstaltungen).not.toHaveLength(0);
+        expect(veranstaltungen).toHaveLength(1);
 
-        const [buch] = buecher;
-        const { titel, isbn } = buch!;
+        const [veranstaltung] = veranstaltungen;
+        const { titel, veranstaltungsnummer } = veranstaltung!;
 
-        expect(isbn).toBe(isbnExpected);
+        expect(veranstaltungsnummer).toBe(veranstaltungsnummerExpected);
         expect(titel?.titel).toBeDefined();
     });
 
-    test.concurrent.each(ratingMin)('Buecher mit Mindest-"rating" %i', async (ratingExpected) => {
+    test.concurrent.each(bewertungMin)('Veranstaltungen mit Mindest-"bewertung" %i', async (bewertungExpected) => {
         // given
         const teilTitel = 'a';
         const query: GraphQLQuery = {
             query: `
                     {
-                        buecher(input: {
-                            rating: ${ratingExpected},
+                        veranstaltungen(input: {
+                            bewertung: ${bewertungExpected},
                             titel: "${teilTitel}"
                         }) {
-                            rating
+                            bewertung
                             titel {
                                 titel
                             }
@@ -298,7 +298,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuecherSuccessType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -314,25 +314,25 @@ describe('GraphQL Queries', () => {
 
         expect(graphQlData).toBeDefined();
 
-        const { buecher } = graphQlData;
+        const { veranstaltungen } = graphQlData;
 
-        expect(buecher).not.toHaveLength(0);
+        expect(veranstaltungen).not.toHaveLength(0);
 
-        buecher.forEach((buch) => {
-            const { rating, titel } = buch;
+        veranstaltungen.forEach((veranstaltung) => {
+            const { bewertung, titel } = veranstaltung;
 
-            expect(rating).toBeGreaterThanOrEqual(ratingExpected);
+            expect(bewertung).toBeGreaterThanOrEqual(bewertungExpected);
             expect(titel?.titel?.toLowerCase()).toStrictEqual(expect.stringContaining(teilTitel));
         });
     });
 
-    test.concurrent('Kein Buch zu nicht-vorhandenem "rating"', async () => {
+    test.concurrent('Kein Veranstaltung zu nicht-vorhandenem "bewertung"', async () => {
         // given
         const query: GraphQLQuery = {
             query: `
                 {
-                    buecher(input: {
-                        rating: ${ratingNichtVorhanden}
+                    veranstaltungen(input: {
+                        bewertung: ${bewertungNichtVorhanden}
                     }) {
                         titel {
                             titel
@@ -343,7 +343,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuecherErrorsType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungenErrorsType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -359,21 +359,21 @@ describe('GraphQL Queries', () => {
         const [error] = errors;
         const { message, path, extensions } = error!;
 
-        expect(message).toMatch(/^Keine Buecher gefunden:/u);
+        expect(message).toMatch(/^Keine Veranstaltungen gefunden:/u);
         expect(path).toBeDefined();
-        expect(path![0]).toBe('buecher');
+        expect(path![0]).toBe('veranstaltungen');
         expect(extensions).toBeDefined();
         expect(extensions!.code).toBe('BAD_USER_INPUT');
     });
 
-    test.concurrent('Buecher zur Art "EPUB"', async () => {
+    test.concurrent('Veranstaltungen zur Art "VORTRAG"', async () => {
         // given
-        const buchArt: Buchart = 'EPUB';
+        const veranstaltungArt: Veranstaltungsart = 'VORTRAG';
         const query: GraphQLQuery = {
             query: `
                 {
-                    buecher(input: {
-                        art: ${buchArt}
+                    veranstaltungen(input: {
+                        art: ${veranstaltungArt}
                     }) {
                         art
                         titel {
@@ -385,7 +385,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuecherSuccessType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -401,26 +401,26 @@ describe('GraphQL Queries', () => {
 
         expect(graphQlData).toBeDefined();
 
-        const { buecher } = graphQlData;
+        const { veranstaltungen } = graphQlData;
 
-        expect(buecher).not.toHaveLength(0);
+        expect(veranstaltungen).not.toHaveLength(0);
 
-        buecher.forEach((buch) => {
-            const { art, titel } = buch;
+        veranstaltungen.forEach((veranstaltung) => {
+            const { art, titel } = veranstaltung;
 
-            expect(art).toBe(buchArt);
+            expect(art).toBe(veranstaltungArt);
             expect(titel?.titel).toBeDefined();
         });
     });
 
-    test.concurrent('Buecher zur einer ungueltigen Art', async () => {
+    test.concurrent('Veranstaltungen zur einer ungueltigen Art', async () => {
         // given
-        const buchArt = 'UNGUELTIG';
+        const veranstaltungArt = 'UNGUELTIG';
         const query: GraphQLQuery = {
             query: `
                 {
-                    buecher(input: {
-                        art: ${buchArt}
+                    veranstaltungen(input: {
+                        art: ${veranstaltungArt}
                     }) {
                         titel {
                             titel
@@ -431,7 +431,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuecherErrorsType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungenErrorsType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -451,15 +451,15 @@ describe('GraphQL Queries', () => {
         expect(extensions!.code).toBe('GRAPHQL_VALIDATION_FAILED');
     });
 
-    test.concurrent('Buecher mit lieferbar=true', async () => {
+    test.concurrent('Veranstaltungen mit anmeldungOffen=true', async () => {
         // given
         const query: GraphQLQuery = {
             query: `
                 {
-                    buecher(input: {
-                        lieferbar: true
+                    veranstaltungen(input: {
+                        anmeldungOffen: true
                     }) {
-                        lieferbar
+                        anmeldungOffen
                         titel {
                             titel
                         }
@@ -469,7 +469,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<BuecherSuccessType> = await client.post('', query);
+        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -485,14 +485,14 @@ describe('GraphQL Queries', () => {
 
         expect(graphQlData).toBeDefined();
 
-        const { buecher } = graphQlData;
+        const { veranstaltungen } = graphQlData;
 
-        expect(buecher).not.toHaveLength(0);
+        expect(veranstaltungen).not.toHaveLength(0);
 
-        buecher.forEach((buch) => {
-            const { lieferbar, titel } = buch;
+        veranstaltungen.forEach((veranstaltung) => {
+            const { anmeldungOffen, titel } = veranstaltung;
 
-            expect(lieferbar).toBe(true);
+            expect(anmeldungOffen).toBe(true);
             expect(titel?.titel).toBeDefined();
         });
     });

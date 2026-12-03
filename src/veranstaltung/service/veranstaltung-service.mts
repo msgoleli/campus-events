@@ -14,13 +14,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Das Modul besteht aus Funktionen für die Suche nach Büchern.
+ * Das Modul besteht aus Funktionen für die Suche nach Veranstaltungenn.
  * @packageDocumentation
  */
 
-import { type BuchFile, type Prisma } from '../../generated/prisma/client.ts';
+import { type Veranstaltungsdatei, type Prisma } from '../../generated/prisma/client.ts';
 import { type Suchparameter, suchparameterNamen } from './suchparameter.mts';
-import { type BuchInclude } from '../../generated/prisma/models/Buch.ts';
+import { type VeranstaltungInclude } from '../../generated/prisma/models/Veranstaltung.ts';
 import { NotFoundError } from './errors.mts';
 import { type Pageable } from './pageable.mts';
 import { type Slice } from './slice.mts';
@@ -30,42 +30,42 @@ import { prismaClient } from '../../config/prisma-client.mts';
 
 // Typdefinition für `findById`
 type FindByIdParams = {
-    // ID des gesuchten Buchs
+    // ID des gesuchten Veranstaltungs
     readonly id: number;
     /** Sollen die Abbildungen mitgeladen werden? */
     readonly mitAbbildungen?: boolean;
 };
 
-export type BuchMitTitel = Prisma.BuchGetPayload<{
+export type VeranstaltungMitTitel = Prisma.VeranstaltungGetPayload<{
     include: { titel: true };
 }>;
 
-// "preis" und "rabatt" sind vom Prisma-internen Typ "Decimal"
-export type BuchMitTitelDTO = Omit<BuchMitTitel, 'preis' | 'rabatt'> & {
-    preis: number;
+// "eintrittspreis" und "rabatt" sind vom Prisma-internen Typ "Decimal"
+export type VeranstaltungMitTitelDTO = Omit<VeranstaltungMitTitel, 'eintrittspreis' | 'rabatt'> & {
+    eintrittspreis: number;
     rabatt: number;
 };
 
-export type BuchMitTitelUndAbbildungen = Prisma.BuchGetPayload<{
+export type VeranstaltungMitTitelUndAbbildungen = Prisma.VeranstaltungGetPayload<{
     include: {
         titel: true;
         abbildungen: true;
     };
 }>;
 
-// "preis" und "rabatt" sind vom Prisma-internen Typ "Decimal"
-export type BuchMitTitelUndAbbildungenDTO = Omit<BuchMitTitelUndAbbildungen, 'preis' | 'rabatt'> & {
-    preis: number;
+// "eintrittspreis" und "rabatt" sind vom Prisma-internen Typ "Decimal"
+export type VeranstaltungMitTitelUndAbbildungenDTO = Omit<VeranstaltungMitTitelUndAbbildungen, 'eintrittspreis' | 'rabatt'> & {
+    eintrittspreis: number;
     rabatt: number;
 };
 
-const INCLUDE_TITEL: BuchInclude = { titel: true };
-const INCLUDE_TITEL_UND_ABBILDUNGEN: BuchInclude = {
+const INCLUDE_TITEL: VeranstaltungInclude = { titel: true };
+const INCLUDE_TITEL_UND_ABBILDUNGEN: VeranstaltungInclude = {
     titel: true,
     abbildungen: true,
 };
 
-const logger = getLogger('buch-service');
+const logger = getLogger('veranstaltung-service');
 
 // Rueckgabetyp Promise bei asynchronen Funktionen
 //    ab ES2015
@@ -80,16 +80,16 @@ const logger = getLogger('buch-service');
 //              Im Promise-Objekt ist dann die Fehlerursache enthalten.
 
 /**
- * Ein Buch asynchron anhand seiner ID suchen
- * @param id ID des gesuchten Buches
- * @returns Das gefundene Buch in einem Promise aus ES2015.
- * @throws NotFoundError falls kein Buch mit der ID existiert
+ * Ein Veranstaltung asynchron anhand seiner ID suchen
+ * @param id ID des gesuchten Veranstaltung
+ * @returns Das gefundene Veranstaltung in einem Promise aus ES2015.
+ * @throws NotFoundError falls kein Veranstaltung mit der ID existiert
  */
-// https://2ality.com/2015/01/es6-destructuring.html#simulating-named-parameters-in-javascript
+// https://2ality.com/2015/01/es6-destructuring.html#simulating-named-parameters-in-campus
 export const findById = async ({
     id,
     mitAbbildungen,
-}: FindByIdParams): Promise<Readonly<BuchMitTitelUndAbbildungenDTO>> => {
+}: FindByIdParams): Promise<Readonly<VeranstaltungMitTitelUndAbbildungenDTO>> => {
     logger.debug('findById: id=%d', id);
 
     // Das Resultat ist null, falls kein Datensatz gefunden
@@ -100,125 +100,125 @@ export const findById = async ({
     // - keine Proxy-Objekte durch evtl. Lazy-Fetching
     // - keine DTO-Klassen mit weggelassenen nicht geladenen Properties
     const include = mitAbbildungen ? INCLUDE_TITEL_UND_ABBILDUNGEN : INCLUDE_TITEL;
-    const buch: BuchMitTitelUndAbbildungen | null = await prismaClient.buch.findUnique({
+    const veranstaltung: VeranstaltungMitTitelUndAbbildungen | null = await prismaClient.veranstaltung.findUnique({
         where: { id },
         include,
     });
-    if (buch === null) {
-        logger.debug('Es gibt kein Buch mit der ID %d', id);
-        throw new NotFoundError(`Es gibt kein Buch mit der ID ${id}.`);
+    if (veranstaltung === null) {
+        logger.debug('Es gibt kein Veranstaltung mit der ID %d', id);
+        throw new NotFoundError(`Es gibt kein Veranstaltung mit der ID ${id}.`);
     }
     // nullish coalescing operator
-    buch.schlagwoerter ??= [];
+    veranstaltung.schlagwoerter ??= [];
 
     // Rest Properties
-    const { preis, rabatt, ...buchRest } = buch;
-    const buchDTO: BuchMitTitelUndAbbildungenDTO = {
+    const { eintrittspreis, rabatt, ...veranstaltungRest } = veranstaltung;
+    const veranstaltungDTO: VeranstaltungMitTitelUndAbbildungenDTO = {
         // Spread Properties
-        ...buchRest,
-        preis: preis.toNumber(),
+        ...veranstaltungRest,
+        eintrittspreis: eintrittspreis.toNumber(),
         rabatt: rabatt.toNumber(),
     };
 
-    logger.debug('findById: buchDTO=%o', buchDTO);
-    return buchDTO;
+    logger.debug('findById: veranstaltungDTO=%o', veranstaltungDTO);
+    return veranstaltungDTO;
 };
 
 /**
- * Binärdatei zu einem Buch suchen.
- * @param buchId ID des zugehörigen Buchs.
+ * Binärdatei zu einem Veranstaltung suchen.
+ * @param veranstaltungId ID des zugehörigen Veranstaltungs.
  * @returns Binärdatei oder undefined als Promise.
  */
-export const findFileByBuchId = async (buchId: number): Promise<Readonly<BuchFile> | undefined> => {
-    logger.debug('findFileByBuchId: buchId=%d', buchId);
-    const buchFile: BuchFile | null = await prismaClient.buchFile.findUnique({
-        where: { buchId },
+export const findFileByVeranstaltungId = async (veranstaltungId: number): Promise<Readonly<Veranstaltungsdatei> | undefined> => {
+    logger.debug('findFileByVeranstaltungId: veranstaltungId=%d', veranstaltungId);
+    const veranstaltungsdatei: Veranstaltungsdatei | null = await prismaClient.veranstaltungsdatei.findUnique({
+        where: { veranstaltungId },
     });
-    if (buchFile === null) {
-        logger.debug('findFileByBuchId: Keine Datei gefunden');
+    if (veranstaltungsdatei === null) {
+        logger.debug('findFileByVeranstaltungId: Keine Datei gefunden');
         return;
     }
 
     logger.debug(
-        'findFileByBuchId: id=%s, byteLength=%d, filename=%s, mimetype=%s, buchId=%d',
-        buchFile.id,
-        buchFile.data.byteLength,
-        buchFile.filename,
-        buchFile.mimetype,
-        buchFile.buchId,
+        'findFileByVeranstaltungId: id=%s, byteLength=%d, filename=%s, mimetype=%s, veranstaltungId=%d',
+        veranstaltungsdatei.id,
+        veranstaltungsdatei.data.byteLength,
+        veranstaltungsdatei.filename,
+        veranstaltungsdatei.mimetype,
+        veranstaltungsdatei.veranstaltungId,
     );
 
     // als Datei im Wurzelverzeichnis des Projekts speichern:
     // import { writeFile } from 'node:fs/promises';
-    // await writeFile(buchFile.filename, buchFile.data);
+    // await writeFile(veranstaltungsdatei.filename, veranstaltungsdatei.data);
 
-    return buchFile;
+    return veranstaltungsdatei;
 };
 
 /**
- * Anzahl der gefundenen Bücher zurückliefern.
+ * Anzahl der gefundenen Veranstaltungen zurückliefern.
  * @param WHERE-Klausel der eigentlichen Suche.
- * @returns Anzahl der gefundenen Bücher.
+ * @returns Anzahl der gefundenen Veranstaltungen.
  */
-export const getCount = async (where?: Prisma.BuchWhereInput) => {
+export const getCount = async (where?: Prisma.VeranstaltungWhereInput) => {
     logger.debug('count: where=%o', where ?? 'undefined');
-    const { count } = prismaClient.buch;
+    const { count } = prismaClient.veranstaltung;
     const anzahl = where === undefined ? await count() : await count({ where });
     logger.debug('count: %d', anzahl);
     return anzahl;
 };
 
 const createSlice = (
-    buecher: BuchMitTitel[],
+    veranstaltungen: VeranstaltungMitTitel[],
     totalElements: number,
-): Readonly<Slice<BuchMitTitelDTO>> => {
-    const buecherDTO = buecher.map((buch) => {
+): Readonly<Slice<VeranstaltungMitTitelDTO>> => {
+    const veranstaltungenDTO = veranstaltungen.map((veranstaltung) => {
         // Rest Properties
-        const { preis, rabatt, ...buchRest } = buch;
-        const buchDTO: BuchMitTitelDTO = {
+        const { eintrittspreis, rabatt, ...veranstaltungRest } = veranstaltung;
+        const veranstaltungDTO: VeranstaltungMitTitelDTO = {
             // Spread Properties
-            ...buchRest,
-            preis: preis.toNumber(),
+            ...veranstaltungRest,
+            eintrittspreis: eintrittspreis.toNumber(),
             rabatt: rabatt.toNumber(),
         };
-        buchDTO.schlagwoerter = buch.schlagwoerter ?? [];
-        return buchDTO;
+        veranstaltungDTO.schlagwoerter = veranstaltung.schlagwoerter ?? [];
+        return veranstaltungDTO;
     });
-    const buchSlice: Slice<BuchMitTitelDTO> = {
-        content: buecherDTO,
+    const veranstaltungSlice: Slice<VeranstaltungMitTitelDTO> = {
+        content: veranstaltungenDTO,
         totalElements,
     };
-    logger.debug('createSlice: buchSlice=%o', buchSlice);
-    return buchSlice;
+    logger.debug('createSlice: veranstaltungSlice=%o', veranstaltungSlice);
+    return veranstaltungSlice;
 };
 
-export const findAll = async (pageable: Pageable): Promise<Readonly<Slice<BuchMitTitelDTO>>> => {
+export const findAll = async (pageable: Pageable): Promise<Readonly<Slice<VeranstaltungMitTitelDTO>>> => {
     const { number, size } = pageable;
-    const buecher: BuchMitTitel[] | null = await prismaClient.buch.findMany({
+    const veranstaltungen: VeranstaltungMitTitel[] | null = await prismaClient.veranstaltung.findMany({
         // TODO limit und offset ab Prisma 8: https://github.com/prisma/orm/releases/tag/v8.0.0-rc.7
         skip: number * size,
         take: size,
         include: INCLUDE_TITEL,
     });
-    if (buecher === null || buecher.length === 0) {
-        logger.debug('#findAll: Keine Buecher gefunden');
+    if (veranstaltungen === null || veranstaltungen.length === 0) {
+        logger.debug('#findAll: Keine Veranstaltungen gefunden');
         throw new NotFoundError(`Ungueltige Seite "${number}"`);
     }
     const totalElements = await getCount();
-    return createSlice(buecher, totalElements);
+    return createSlice(veranstaltungen, totalElements);
 };
 
 const checkKeys = (keys: string[]) => {
     logger.debug('#checkKeys: keys=%o', keys);
-    // Ist jeder Suchparameter auch eine Property von Buch oder "schlagwoerter"?
+    // Ist jeder Suchparameter auch eine Property von Veranstaltung oder "schlagwoerter"?
     let validKeys = true;
     keys.forEach((key) => {
         if (
             !suchparameterNamen.includes(key) &&
-            key !== 'javascript' &&
-            key !== 'typescript' &&
-            key !== 'java' &&
-            key !== 'python'
+            key !== 'campus' &&
+            key !== 'technik' &&
+            key !== 'kultur' &&
+            key !== 'karriere'
         ) {
             logger.debug('#checkKeys: ungueltiger Suchparameter "%s"', key);
             validKeys = false;
@@ -231,20 +231,20 @@ const checkKeys = (keys: string[]) => {
 const checkEnums = (suchparameter: Suchparameter) => {
     const { art } = suchparameter;
     logger.debug('#checkEnums: Suchparameter "art=%s"', art);
-    return art === undefined || art === 'EPUB' || art === 'HARDCOVER' || art === 'PAPERBACK';
+    return art === undefined || art === 'VORTRAG' || art === 'WORKSHOP' || art === 'KULTUR' || art === 'KARRIERE';
 };
 
 /**
- * Bücher asynchron suchen.
+ * Veranstaltungen asynchron suchen.
  * @param suchparameter JSON-Objekt mit Suchparameter.
  * @param pageable Maximale Anzahl an Datensätzen und Seitennummer.
- * @returns Ein JSON-Array mit den gefundenen Büchern.
- * @throws NotFoundError falls keine Bücher gefunden wurden.
+ * @returns Ein JSON-Array mit den gefundenen Veranstaltungenn.
+ * @throws NotFoundError falls keine Veranstaltungen gefunden wurden.
  */
 export const find = async (
     suchparameter: Record<string, string | undefined>,
     pageable: Pageable,
-): Promise<Readonly<Slice<Readonly<BuchMitTitelDTO>>>> => {
+): Promise<Readonly<Slice<Readonly<VeranstaltungMitTitelDTO>>>> => {
     logger.debug('find: suchparameter=%s, pageable=%o', JSON.stringify(suchparameter), pageable);
 
     // Keine Suchparameter?
@@ -269,19 +269,19 @@ export const find = async (
 
     // Das Resultat ist eine leere Liste, falls nichts gefunden
     // Lesen: Keine Transaktion erforderlich
-    const buecher: BuchMitTitel[] = await prismaClient.buch.findMany({
+    const veranstaltungen: VeranstaltungMitTitel[] = await prismaClient.veranstaltung.findMany({
         where,
         // TODO limit und offset ab Prisma 8: https://github.com/prisma/orm/releases/tag/v8.0.0-rc.7
         skip: number * size,
         take: size,
         include: INCLUDE_TITEL,
     });
-    if (buecher.length === 0) {
-        logger.debug('find: Keine Buecher gefunden');
+    if (veranstaltungen.length === 0) {
+        logger.debug('find: Keine Veranstaltungen gefunden');
         throw new NotFoundError(
-            `Keine Buecher gefunden: ${JSON.stringify(suchparameter)}, Seite ${pageable.number}}`,
+            `Keine Veranstaltungen gefunden: ${JSON.stringify(suchparameter)}, Seite ${pageable.number}}`,
         );
     }
     const totalElements = await getCount(where);
-    return createSlice(buecher, totalElements);
+    return createSlice(veranstaltungen, totalElements);
 };

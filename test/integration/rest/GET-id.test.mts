@@ -49,7 +49,7 @@ const idFalsch = 'xy';
 // -----------------------------------------------------------------------------
 // Test-Suite
 describe('GET /rest/:id', () => {
-    test.concurrent.each(ids)('Buch zu vorhandener ID %i', async (id) => {
+    test.concurrent.each(ids)('Veranstaltung zu vorhandener ID %i', async (id) => {
         // given
         // when
         const { data, headers, request, status }: AxiosResponse<{ id: number }> = await client.get(
@@ -65,7 +65,7 @@ describe('GET /rest/:id', () => {
         expect(data.id).toBe(id);
     });
 
-    test.concurrent('Kein Buch zu nicht-vorhandener ID', async () => {
+    test.concurrent('Kein Veranstaltung zu nicht-vorhandener ID', async () => {
         // given
         // when
         const { status } = await client.get(`/${idNichtVorhanden}`);
@@ -74,7 +74,7 @@ describe('GET /rest/:id', () => {
         expect(status).toBe(HttpStatusCode.NotFound);
     });
 
-    test.concurrent('Kein Buch zu falscher ID', async () => {
+    test.concurrent('Kein Veranstaltung zu falscher ID', async () => {
         // given
         // when
         const { status } = await client.get(`/${idFalsch}`);
@@ -83,7 +83,7 @@ describe('GET /rest/:id', () => {
         expect(status).toBe(HttpStatusCode.NotFound);
     });
 
-    test.concurrent.each(idsETag)(`Buch zu ID %i mit ${IF_NONE_MATCH}`, async (id) => {
+    test.concurrent.each(idsETag)(`Veranstaltung zu ID %i mit ${IF_NONE_MATCH}`, async (id) => {
         // given
         // when
         const { data, status } = await client.get(`/${id}`, {

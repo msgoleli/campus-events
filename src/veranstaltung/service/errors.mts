@@ -16,24 +16,24 @@
 
 /**
  * Das Modul besteht aus den Klassen für die Fehlerbehandlung bei der Verwaltung
- * von Büchern, z.B. beim DB-Zugriff.
+ * von Veranstaltungenn, z.B. beim DB-Zugriff.
  * @packageDocumentation
  */
 
 /**
- * Error-Klasse für ein nicht gefundenes Buch.
+ * Error-Klasse für ein nicht gefundenes Veranstaltung.
  */
 export class NotFoundError extends Error {}
 
 /**
- * Error-Klasse für eine bereits existierende ISBN-Nummer.
+ * Error-Klasse für eine bereits existierende Veranstaltungsnummer-Nummer.
  */
-export class IsbnExistsError extends Error {
-    readonly isbn: string | undefined;
+export class VeranstaltungsnummerExistsError extends Error {
+    readonly veranstaltungsnummer: string | undefined;
 
-    constructor(isbn: string | undefined) {
-        super(`Die ISBN-Nummer ${isbn} existiert bereits.`);
-        this.isbn = isbn;
+    constructor(veranstaltungsnummer: string | undefined) {
+        super(`Die Veranstaltungsnummer-Nummer ${veranstaltungsnummer} existiert bereits.`);
+        this.veranstaltungsnummer = veranstaltungsnummer;
     }
 }
 

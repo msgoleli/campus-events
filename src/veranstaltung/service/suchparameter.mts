@@ -14,37 +14,37 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Das Modul besteht aus Typdefinitionen für die Suche in `buch-service.mts`.
+ * Das Modul besteht aus Typdefinitionen für die Suche in `veranstaltung-service.mts`.
  * @packageDocumentation
  */
 
-import { type Buchart } from '../../generated/prisma/enums.ts';
+import { type Veranstaltungsart } from '../../generated/prisma/enums.ts';
 
 // Typdefinition für `find`
 export type Suchparameter = {
-    readonly isbn?: string;
-    readonly rating?: number | string;
-    readonly art?: Buchart;
-    readonly preis?: number;
+    readonly veranstaltungsnummer?: string;
+    readonly bewertung?: number | string;
+    readonly art?: Veranstaltungsart;
+    readonly eintrittspreis?: number;
     readonly rabatt?: number;
-    readonly lieferbar?: boolean;
+    readonly anmeldungOffen?: boolean;
     readonly datum?: string;
     readonly homepage?: string;
-    readonly javascript?: string;
-    readonly typescript?: string;
-    readonly java?: string;
-    readonly python?: string;
+    readonly campus?: string;
+    readonly technik?: string;
+    readonly kultur?: string;
+    readonly karriere?: string;
     readonly titel?: string;
 };
 
 // gueltige Namen fuer die Suchparameter
 export const suchparameterNamen = [
-    'isbn',
-    'rating',
+    'veranstaltungsnummer',
+    'bewertung',
     'art',
-    'preis',
+    'eintrittspreis',
     'rabatt',
-    'lieferbar',
+    'anmeldungOffen',
     'datum',
     'homepage',
     'schlagwoerter',

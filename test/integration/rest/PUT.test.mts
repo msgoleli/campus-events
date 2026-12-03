@@ -17,7 +17,7 @@
 import { AxiosHeaders, type AxiosResponse, HttpStatusCode } from 'axios';
 import { BEARER, IF_MATCH } from '../constants.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { type BuchUpdateType } from '../../../src/buch/router/buch-validation.mts';
+import { type VeranstaltungUpdateType } from '../../../src/veranstaltung/router/veranstaltung-validation.mts';
 import { type ProblemDetails } from '../../../src/problem-details.mts';
 import { client } from './client.mts';
 import { getToken } from './token.mts';
@@ -25,46 +25,46 @@ import { getToken } from './token.mts';
 // -----------------------------------------------------------------------------
 // T e s t d a t e n
 // -----------------------------------------------------------------------------
-const geaendertesBuch: Omit<BuchUpdateType, 'datum'> & {
+const geaendertesVeranstaltung: Omit<VeranstaltungUpdateType, 'datum'> & {
     datum: string;
 } = {
-    isbn: '978-0-201-63361-0',
-    rating: 5,
-    art: 'HARDCOVER',
-    preis: 3333,
+    veranstaltungsnummer: 'CAMP-2026-030',
+    bewertung: 5,
+    art: 'WORKSHOP',
+    eintrittspreis: 3333,
     rabatt: 0.033,
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: '2025-03-03T00:00:00Z',
     homepage: 'https://geaendert.put.rest',
-    schlagwoerter: ['JAVA'],
+    schlagwoerter: ['KULTUR'],
 };
 const idVorhanden = '30';
 
 const idNichtVorhanden = '999999';
 
-const geaendertesBuchInvalid: Record<string, unknown> = {
-    isbn: 'falsche-ISBN',
-    rating: -1,
+const geaendertesVeranstaltungInvalid: Record<string, unknown> = {
+    veranstaltungsnummer: 'falsche-Veranstaltungsnummer',
+    bewertung: -1,
     art: 'UNSICHTBAR',
-    preis: -1,
+    eintrittspreis: -1,
     rabatt: 2,
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: '12345-123-123',
     homepage: 'anyHomepage',
 };
 
-const veraltesBuch: Omit<BuchUpdateType, 'datum'> & {
+const veraltesVeranstaltung: Omit<VeranstaltungUpdateType, 'datum'> & {
     datum: string;
 } = {
-    isbn: '978-0-007-09732-6',
-    rating: 1,
-    art: 'EPUB',
-    preis: 44.4,
+    veranstaltungsnummer: 'CAMP-2026-040',
+    bewertung: 1,
+    art: 'VORTRAG',
+    eintrittspreis: 44.4,
     rabatt: 0.04,
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: '2025-02-04T00:00:00Z',
     homepage: 'https://acme.de',
-    schlagwoerter: ['JAVASCRIPT'],
+    schlagwoerter: ['CAMPUS'],
 };
 
 // -----------------------------------------------------------------------------
@@ -78,43 +78,43 @@ describe('PUT /rest/:id', () => {
         token = await getToken('admin', 'p');
     });
 
-    test('Vorhandenes Buch aendern', async () => {
+    test('Vorhandenes Veranstaltung aendern', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${token}`);
         headers.set(IF_MATCH, '"0"');
 
         // when
-        const { status } = await client.put(`/${idVorhanden}`, geaendertesBuch, { headers });
+        const { status } = await client.put(`/${idVorhanden}`, geaendertesVeranstaltung, { headers });
 
         // then
         expect(status).toBe(HttpStatusCode.NoContent);
     });
 
-    test('Nicht-vorhandenes Buch aendern', async () => {
+    test('Nicht-vorhandenes Veranstaltung aendern', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${token}`);
         headers.set(IF_MATCH, '"0"');
 
         // when
-        const { status } = await client.put(`/${idNichtVorhanden}`, geaendertesBuch, { headers });
+        const { status } = await client.put(`/${idNichtVorhanden}`, geaendertesVeranstaltung, { headers });
 
         // then
         expect(status).toBe(HttpStatusCode.NotFound);
     });
 
-    test('Vorhandenes Buch aendern, aber mit ungueltigen Daten', async () => {
+    test('Vorhandenes Veranstaltung aendern, aber mit ungueltigen Daten', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${token}`);
         headers.set(IF_MATCH, '"0"');
-        const expectedPaths = ['isbn', 'rating', 'art', 'preis', 'rabatt', 'datum', 'homepage'];
+        const expectedPaths = ['veranstaltungsnummer', 'bewertung', 'art', 'eintrittspreis', 'rabatt', 'datum', 'homepage'];
 
         // when
         const { data, status }: AxiosResponse<ProblemDetails> = await client.put(
             `/${idVorhanden}`,
-            geaendertesBuchInvalid,
+            geaendertesVeranstaltungInvalid,
             {
                 headers,
             },
@@ -133,7 +133,7 @@ describe('PUT /rest/:id', () => {
         expect(paths).toStrictEqual(expect.arrayContaining(expectedPaths));
     });
 
-    test('Vorhandenes Buch aendern, aber ohne Versionsnummer', async () => {
+    test('Vorhandenes Veranstaltung aendern, aber ohne Versionsnummer', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${token}`);
@@ -141,7 +141,7 @@ describe('PUT /rest/:id', () => {
         // when
         const { data, status }: AxiosResponse<ProblemDetails> = await client.put(
             `/${idVorhanden}`,
-            geaendertesBuch,
+            geaendertesVeranstaltung,
             {
                 headers,
             },
@@ -156,7 +156,7 @@ describe('PUT /rest/:id', () => {
         expect(statusCode).toBe(HttpStatusCode.PreconditionRequired);
     });
 
-    test('Vorhandenes Buch aendern, aber mit alter Versionsnummer', async () => {
+    test('Vorhandenes Veranstaltung aendern, aber mit alter Versionsnummer', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} ${token}`);
@@ -165,7 +165,7 @@ describe('PUT /rest/:id', () => {
         // when
         const { data, status }: AxiosResponse<ProblemDetails> = await client.put(
             `/${idVorhanden}`,
-            veraltesBuch,
+            veraltesVeranstaltung,
             {
                 headers,
             },
@@ -180,13 +180,13 @@ describe('PUT /rest/:id', () => {
         expect(statusCode).toBe(HttpStatusCode.PreconditionFailed);
     });
 
-    test('Vorhandenes Buch aendern, aber ohne Token', async () => {
+    test('Vorhandenes Veranstaltung aendern, aber ohne Token', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.set(IF_MATCH, '"0"');
 
         // when
-        const { status } = await client.put(`/${idVorhanden}`, geaendertesBuch, {
+        const { status } = await client.put(`/${idVorhanden}`, geaendertesVeranstaltung, {
             headers,
         });
 
@@ -194,14 +194,14 @@ describe('PUT /rest/:id', () => {
         expect(status).toBe(HttpStatusCode.Unauthorized);
     });
 
-    test('Vorhandenes Buch aendern, aber mit falschem Token', async () => {
+    test('Vorhandenes Veranstaltung aendern, aber mit falschem Token', async () => {
         // given
         const headers = new AxiosHeaders();
         headers.setAuthorization(`${BEARER} FALSCHER_TOKEN`);
         headers.set(IF_MATCH, '"0"');
 
         // when
-        const { status } = await client.put(`/${idVorhanden}`, geaendertesBuch, {
+        const { status } = await client.put(`/${idVorhanden}`, geaendertesVeranstaltung, {
             headers,
         });
 

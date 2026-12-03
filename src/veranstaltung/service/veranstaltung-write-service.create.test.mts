@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { type BuchCreate, create } from './buch-write-service.mts';
-import { Buchart, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
+import { type VeranstaltungCreate, create } from './veranstaltung-write-service.mts';
+import { Veranstaltungsart, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { IsbnExistsError } from './errors.mts';
+import { VeranstaltungsnummerExistsError } from './errors.mts';
 import type Mail from 'nodemailer/lib/mailer/index.d.ts';
 import { type createTransport } from 'nodemailer';
 
@@ -25,8 +25,8 @@ import { type createTransport } from 'nodemailer';
 const { createMock, countMock, transactionMock, createTransportMock, sendMailMock } = vi.hoisted(
     () => {
         return {
-            createMock: vi.fn<Prisma.BuchDelegate['create']>(),
-            countMock: vi.fn<Prisma.BuchDelegate['count']>(),
+            createMock: vi.fn<Prisma.VeranstaltungDelegate['create']>(),
+            countMock: vi.fn<Prisma.VeranstaltungDelegate['count']>(),
             transactionMock: vi.fn<PrismaClient['$transaction']>(),
             createTransportMock: vi.fn<typeof createTransport>(),
             sendMailMock: vi.fn<Mail['sendMail']>(),
@@ -38,7 +38,7 @@ const { createMock, countMock, transactionMock, createTransportMock, sendMailMoc
 vi.mock(import('../../config/prisma-client.mts'), () => {
     return {
         prismaClient: {
-            buch: {
+            veranstaltung: {
                 create: createMock,
                 count: countMock,
             },
@@ -53,16 +53,16 @@ vi.mock(import('nodemailer'), () => {
     };
 });
 
-const buch: BuchCreate = {
-    isbn: '978-0-007-00644-1',
-    rating: 1,
-    art: Buchart.HARDCOVER,
-    preis: new Prisma.Decimal(1.1),
+const veranstaltung: VeranstaltungCreate = {
+    veranstaltungsnummer: '978-0-007-00644-1',
+    bewertung: 1,
+    art: Veranstaltungsart.WORKSHOP,
+    eintrittspreis: new Prisma.Decimal(1.1),
     rabatt: new Prisma.Decimal(0.0123),
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: new Date(),
     homepage: 'https://create.com',
-    schlagwoerter: ['JAVASCRIPT'],
+    schlagwoerter: ['CAMPUS'],
     titel: {
         create: {
             titel: 'Titel',
@@ -71,12 +71,12 @@ const buch: BuchCreate = {
     },
 };
 
-describe('buch-write-service: create', () => {
+describe('veranstaltung-write-service: create', () => {
     beforeEach(() => {
         transactionMock.mockImplementation(
             async (transactionBody: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
                 await transactionBody({
-                    buch: {
+                    veranstaltung: {
                         create: createMock,
                         count: countMock,
                     },
@@ -87,34 +87,34 @@ describe('buch-write-service: create', () => {
         >);
     });
 
-    test('Neues Buch', async () => {
+    test('Neues Veranstaltung', async () => {
         // given
         const idMock = 1;
-        const buchTmp: any = { ...buch };
-        buchTmp.id = idMock;
-        buchTmp.titel.create.id = 11;
-        buchTmp.titel.create.buchId = idMock;
+        const veranstaltungTmp: any = { ...veranstaltung };
+        veranstaltungTmp.id = idMock;
+        veranstaltungTmp.titel.create.id = 11;
+        veranstaltungTmp.titel.create.veranstaltungId = idMock;
 
-        // return von tx.buch.create()
-        createMock.mockResolvedValue(buchTmp);
+        // return von tx.veranstaltung.create()
+        createMock.mockResolvedValue(veranstaltungTmp);
         // sendMail ist eine void-Funktion
         sendMailMock.mockResolvedValue(null);
 
         // when
-        const id = await create(buch);
+        const id = await create(veranstaltung);
 
         // then
         expect(id).toBe(idMock);
         expect(sendMailMock).toHaveBeenCalledOnce();
     });
 
-    test('Neues Buch: ISBN bereits vorhanden', async () => {
+    test('Neues Veranstaltung: Veranstaltungsnummer bereits vorhanden', async () => {
         // given
-        // return von prismaClient.buch.count({ where: { isbn } }) liefert 1
+        // return von prismaClient.veranstaltung.count({ where: { veranstaltungsnummer } }) liefert 1
         countMock.mockResolvedValueOnce(1);
 
         // when / then
-        await expect(create(buch)).rejects.toBeInstanceOf(IsbnExistsError);
+        await expect(create(veranstaltung)).rejects.toBeInstanceOf(VeranstaltungsnummerExistsError);
         expect(transactionMock).not.toHaveBeenCalled();
         expect(sendMailMock).not.toHaveBeenCalled();
     });

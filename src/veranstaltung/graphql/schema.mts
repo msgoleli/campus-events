@@ -17,38 +17,38 @@
 // G r a p h Q L   S c h e m a
 // -----------------------------------------------------------------------------
 export const typeDefs = /* GraphQL */ `
-    "Bücherdaten lesen"
+    "Veranstaltungendaten lesen"
     type Query {
-        buch(id: ID!): Buch!
-        buecher(input: SuchParameterInput): [Buch!]!
+        veranstaltung(id: ID!): Veranstaltung!
+        veranstaltungen(input: SuchParameterInput): [Veranstaltung!]!
     }
 
-    "Bücher neu anlegen, aktualisieren oder löschen"
+    "Veranstaltungen neu anlegen, aktualisieren oder löschen"
     type Mutation {
-        create(input: BuchNeuInput!): CreatePayload!
-        update(input: BuchUpdateInput!): UpdatePayload
+        create(input: VeranstaltungNeuInput!): CreatePayload!
+        update(input: VeranstaltungUpdateInput!): UpdatePayload
         delete(id: ID!): DeletePayload
         # Mutation, wenn z.B. der Login-Zeitpunkt gespeichert wird
         token(username: String!, password: String!): TokenPayload
     }
 
-    "Datenschema zu einem Buch, das gelesen wird"
-    type Buch {
+    "Datenschema zu einem Veranstaltung, das gelesen wird"
+    type Veranstaltung {
         id: ID!
         version: Int!
-        isbn: String!
-        rating: Int!
-        art: Buchart
-        preis: Float!
+        veranstaltungsnummer: String!
+        bewertung: Int!
+        art: Veranstaltungsart
+        eintrittspreis: Float!
         rabatt: Float!
-        lieferbar: Boolean!
+        anmeldungOffen: Boolean!
         datum: String
         homepage: String
         schlagwoerter: [String!]!
         titel: Titel!
     }
 
-    "Daten zum Titel eines Buches"
+    "Daten zum Titel eines Veranstaltung"
     type Titel {
         titel: String!
         untertitel: String
@@ -77,23 +77,23 @@ export const typeDefs = /* GraphQL */ `
         refresh_expires_in: Int!
     }
 
-    "Suchparameter für Bücher"
+    "Suchparameter für Veranstaltungen"
     input SuchParameterInput {
         titel: String
-        isbn: String
-        rating: Int
-        art: Buchart
-        lieferbar: Boolean
+        veranstaltungsnummer: String
+        bewertung: Int
+        art: Veranstaltungsart
+        anmeldungOffen: Boolean
     }
 
-    "Daten für ein neues Buch"
-    input BuchNeuInput {
-        isbn: String!
-        rating: Int!
-        preis: Float!
+    "Daten für ein neues Veranstaltung"
+    input VeranstaltungNeuInput {
+        veranstaltungsnummer: String!
+        bewertung: Int!
+        eintrittspreis: Float!
         rabatt: Float!
-        lieferbar: Boolean!
-        art: Buchart
+        anmeldungOffen: Boolean!
+        art: Veranstaltungsart
         datum: String
         homepage: String
         schlagwoerter: [String!]!
@@ -101,36 +101,37 @@ export const typeDefs = /* GraphQL */ `
         abbildungen: [AbbildungInput!]
     }
 
-    "Daten zum Titel eines neuen Buches"
+    "Daten zum Titel eines neuen Veranstaltung"
     input TitelInput {
         titel: String!
         untertitel: String
     }
 
-    "Daten zu den Abbildungen eines Buches"
+    "Daten zu den Abbildungen eines Veranstaltung"
     input AbbildungInput {
         beschriftung: String!
         contentType: String!
     }
 
-    "Daten für ein zu änderndes Buch"
-    input BuchUpdateInput {
+    "Daten für ein zu änderndes Veranstaltung"
+    input VeranstaltungUpdateInput {
         id: ID!
         version: Int!
-        isbn: String
-        rating: Int
-        art: Buchart
-        preis: Float
+        veranstaltungsnummer: String
+        bewertung: Int
+        art: Veranstaltungsart
+        eintrittspreis: Float
         rabatt: Float
-        lieferbar: Boolean
+        anmeldungOffen: Boolean
         datum: String
         homepage: String
         schlagwoerter: [String]
     }
 
-    enum Buchart {
-        EPUB
-        HARDCOVER
-        PAPERBACK
+    enum Veranstaltungsart {
+        VORTRAG
+        WORKSHOP
+        KULTUR
+        KARRIERE
     }
 `;

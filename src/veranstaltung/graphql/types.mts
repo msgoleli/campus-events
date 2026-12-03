@@ -13,8 +13,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { type BuchCreate, type BuchUpdate } from '../service/buch-write-service.mts';
-import { type BuchMitTitelUndAbbildungenDTO } from '../service/buch-service.mts';
+import { type VeranstaltungCreate, type VeranstaltungUpdate } from '../service/veranstaltung-write-service.mts';
+import { type VeranstaltungMitTitelUndAbbildungenDTO } from '../service/veranstaltung-service.mts';
 
 // -----------------------------------------------------------------------------
 // I D   u n d   I n t   f u e r   G r a p h Q L
@@ -22,7 +22,7 @@ import { type BuchMitTitelUndAbbildungenDTO } from '../service/buch-service.mts'
 
 // Ein "branded type" bleibt derselbe Typ im Typsystem, erhaelt aber eine
 // zusaetzliche Property, die NUR im Typsystem verfuegbar ist
-// siehe https://www.learningtypescript.com/articles/branded-types
+// siehe https://www.learningtechnik.com/articles/branded-types
 export type ID = string & { readonly __brand: 'ID' };
 export type Int = number & { readonly __brand: 'Int' };
 
@@ -40,39 +40,39 @@ const toDateOrNull = (dateStr?: string | null): Date | null =>
 // -----------------------------------------------------------------------------
 // S u c h e
 // -----------------------------------------------------------------------------
-export type Buch = {
+export type Veranstaltung = {
     id: ID;
     version: number;
-    isbn: string;
-    rating?: Int;
-    art?: 'EPUB' | 'HARDCOVER' | 'PAPERBACK';
-    preis: number;
+    veranstaltungsnummer: string;
+    bewertung?: Int;
+    art?: 'VORTRAG' | 'WORKSHOP' | 'KULTUR' | 'KARRIERE';
+    eintrittspreis: number;
     rabatt: number;
-    lieferbar: boolean;
+    anmeldungOffen: boolean;
     datum?: string | undefined;
     homepage?: string;
     schlagwoerter: string[];
     titel: { titel: string; untertitel?: string };
 };
 
-export const toBuchType = (buch: BuchMitTitelUndAbbildungenDTO): Buch => {
-    const result: Buch = {
-        id: toID(buch.id),
-        version: buch.version,
-        isbn: buch.isbn,
-        rating: toInt(buch.rating),
-        art: buch.art ?? 'HARDCOVER',
-        preis: buch.preis,
-        rabatt: buch.rabatt,
-        lieferbar: buch.lieferbar,
+export const toVeranstaltungType = (veranstaltung: VeranstaltungMitTitelUndAbbildungenDTO): Veranstaltung => {
+    const result: Veranstaltung = {
+        id: toID(veranstaltung.id),
+        version: veranstaltung.version,
+        veranstaltungsnummer: veranstaltung.veranstaltungsnummer,
+        bewertung: toInt(veranstaltung.bewertung),
+        art: veranstaltung.art ?? 'WORKSHOP',
+        eintrittspreis: veranstaltung.eintrittspreis,
+        rabatt: veranstaltung.rabatt,
+        anmeldungOffen: veranstaltung.anmeldungOffen,
         schlagwoerter: [],
         titel: {
-            titel: buch.titel?.titel ?? 'N/A',
+            titel: veranstaltung.titel?.titel ?? 'N/A',
         },
     };
 
     // optionale Properties setzen, falls sie vorhanden sind
-    const { datum, homepage, titel } = buch;
+    const { datum, homepage, titel } = veranstaltung;
     if (datum !== null) {
         result.datum = datum.toISOString();
     }
@@ -88,10 +88,10 @@ export const toBuchType = (buch: BuchMitTitelUndAbbildungenDTO): Buch => {
 
 export type SuchParameterInput = {
     titel?: string | undefined;
-    isbn?: string | undefined;
-    rating?: Int | undefined;
-    art?: 'EPUB' | 'HARDCOVER' | 'PAPERBACK' | undefined;
-    lieferbar?: boolean | undefined;
+    veranstaltungsnummer?: string | undefined;
+    bewertung?: Int | undefined;
+    art?: 'VORTRAG' | 'WORKSHOP' | 'KULTUR' | 'KARRIERE' | undefined;
+    anmeldungOffen?: boolean | undefined;
 };
 
 export const toSuchparameter = (param?: SuchParameterInput) => {
@@ -99,24 +99,24 @@ export const toSuchparameter = (param?: SuchParameterInput) => {
         return {};
     }
 
-    const { titel, isbn, rating, art, lieferbar } = param;
+    const { titel, veranstaltungsnummer, bewertung, art, anmeldungOffen } = param;
     const suchparameter: Record<string, any> = {};
     if (titel !== undefined) {
         suchparameter['titel'] = titel;
     }
-    if (isbn !== undefined) {
-        suchparameter['isbn'] = isbn;
+    if (veranstaltungsnummer !== undefined) {
+        suchparameter['veranstaltungsnummer'] = veranstaltungsnummer;
     }
-    if (rating !== undefined) {
-        suchparameter['rating'] = rating;
+    if (bewertung !== undefined) {
+        suchparameter['bewertung'] = bewertung;
     }
     if (art !== undefined) {
         suchparameter['art'] = art;
     }
-    if (lieferbar !== undefined) {
+    if (anmeldungOffen !== undefined) {
         // Boole'scher Wert bei GraphQL-Query
         // String bei Query-Parameter bei REST
-        suchparameter['lieferbar'] = lieferbar.toString();
+        suchparameter['anmeldungOffen'] = anmeldungOffen.toString();
     }
     return suchparameter as Record<string, string>;
 };
@@ -124,43 +124,43 @@ export const toSuchparameter = (param?: SuchParameterInput) => {
 // -----------------------------------------------------------------------------
 // N e u a n l e g e n
 // -----------------------------------------------------------------------------
-export type BuchNeuInput = {
-    isbn: string;
-    rating: Int;
-    preis: number;
+export type VeranstaltungNeuInput = {
+    veranstaltungsnummer: string;
+    bewertung: Int;
+    eintrittspreis: number;
     rabatt: number;
-    lieferbar: boolean;
+    anmeldungOffen: boolean;
     titel: { titel: string; untertitel?: string };
 
-    art?: 'EPUB' | 'HARDCOVER' | 'PAPERBACK';
+    art?: 'VORTRAG' | 'WORKSHOP' | 'KULTUR' | 'KARRIERE';
     datum?: string;
     homepage?: string;
     schlagwoerter?: string[];
     abbildungen?: { beschriftung: string; contentType: string }[];
 };
 
-export const toCreate = (buch: BuchNeuInput): BuchCreate => {
+export const toCreate = (veranstaltung: VeranstaltungNeuInput): VeranstaltungCreate => {
     const {
-        isbn,
-        rating,
+        veranstaltungsnummer,
+        bewertung,
         art,
-        preis,
+        eintrittspreis,
         rabatt,
-        lieferbar,
+        anmeldungOffen,
         datum,
         homepage,
         schlagwoerter,
         titel,
         abbildungen,
-    } = buch;
-    const buchCreate: BuchCreate = {
+    } = veranstaltung;
+    const veranstaltungCreate: VeranstaltungCreate = {
         version: 0,
-        isbn,
-        rating,
+        veranstaltungsnummer,
+        bewertung,
         art: art ?? null,
-        preis,
+        eintrittspreis,
         rabatt,
-        lieferbar,
+        anmeldungOffen,
         datum: toDateOrNull(datum),
         homepage: homepage ?? null,
         schlagwoerter: schlagwoerter ?? [],
@@ -181,7 +181,7 @@ export const toCreate = (buch: BuchNeuInput): BuchCreate => {
             }),
         },
     };
-    return buchCreate;
+    return veranstaltungCreate;
 };
 
 export type CreatePayload = {
@@ -192,43 +192,43 @@ export type CreatePayload = {
 // A e n d e r n
 // -----------------------------------------------------------------------------
 // Partial<>, damit alle Properties optional sind
-export type BuchUpdateInput = Partial<Omit<BuchNeuInput, 'titel' | 'abbildungen'>> & {
+export type VeranstaltungUpdateInput = Partial<Omit<VeranstaltungNeuInput, 'titel' | 'abbildungen'>> & {
     id: ID;
     version: Int;
 };
 
-export const toUpdate = (buch: BuchUpdateInput): BuchUpdate => {
-    const { version, isbn, rating, art, preis, rabatt, lieferbar, datum, homepage, schlagwoerter } =
-        buch;
-    const buchUpdate: BuchUpdate = { version };
-    if (isbn !== undefined) {
-        buchUpdate.isbn = isbn;
+export const toUpdate = (veranstaltung: VeranstaltungUpdateInput): VeranstaltungUpdate => {
+    const { version, veranstaltungsnummer, bewertung, art, eintrittspreis, rabatt, anmeldungOffen, datum, homepage, schlagwoerter } =
+        veranstaltung;
+    const veranstaltungUpdate: VeranstaltungUpdate = { version };
+    if (veranstaltungsnummer !== undefined) {
+        veranstaltungUpdate.veranstaltungsnummer = veranstaltungsnummer;
     }
-    if (rating !== undefined) {
-        buchUpdate.rating = rating;
+    if (bewertung !== undefined) {
+        veranstaltungUpdate.bewertung = bewertung;
     }
     if (art !== undefined) {
-        buchUpdate.art = art;
+        veranstaltungUpdate.art = art;
     }
-    if (preis !== undefined) {
-        buchUpdate.preis = preis;
+    if (eintrittspreis !== undefined) {
+        veranstaltungUpdate.eintrittspreis = eintrittspreis;
     }
     if (rabatt !== undefined) {
-        buchUpdate.rabatt = rabatt;
+        veranstaltungUpdate.rabatt = rabatt;
     }
-    if (lieferbar !== undefined) {
-        buchUpdate.lieferbar = lieferbar;
+    if (anmeldungOffen !== undefined) {
+        veranstaltungUpdate.anmeldungOffen = anmeldungOffen;
     }
     if (datum !== undefined) {
-        buchUpdate.datum = toDateOrNull(datum);
+        veranstaltungUpdate.datum = toDateOrNull(datum);
     }
     if (homepage !== undefined) {
-        buchUpdate.homepage = homepage;
+        veranstaltungUpdate.homepage = homepage;
     }
     if (schlagwoerter !== undefined) {
-        buchUpdate.schlagwoerter = schlagwoerter;
+        veranstaltungUpdate.schlagwoerter = schlagwoerter;
     }
-    return buchUpdate;
+    return veranstaltungUpdate;
 };
 
 export type UpdatePayload = {

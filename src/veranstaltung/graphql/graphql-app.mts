@@ -21,12 +21,12 @@
 // @hono/graphql-server ist eher fuer Demo-Zwecke
 
 import {
-    type BuchNeuInput,
-    type BuchUpdateInput,
+    type VeranstaltungNeuInput,
+    type VeranstaltungUpdateInput,
     type ID,
     type SuchParameterInput,
 } from './types.mts';
-import { buchHandler, buecherHandler } from './query-handler.mts';
+import { veranstaltungHandler, veranstaltungenHandler } from './query-handler.mts';
 import { createHandler, deleteHandler, tokenHandler, updateHandler } from './mutation-handler.mts';
 import { createSchema, createYoga } from 'graphql-yoga';
 import { Hono } from 'hono';
@@ -44,13 +44,13 @@ type GraphqlContext = {
 // -----------------------------------------------------------------------------
 const resolvers = {
     Query: {
-        buch: (_: unknown, { id }: { id: ID }) => buchHandler(id),
-        buecher: (_: unknown, { input }: { input?: SuchParameterInput }) => buecherHandler(input),
+        veranstaltung: (_: unknown, { id }: { id: ID }) => veranstaltungHandler(id),
+        veranstaltungen: (_: unknown, { input }: { input?: SuchParameterInput }) => veranstaltungenHandler(input),
     },
     Mutation: {
         create: async (
             _: unknown,
-            { input }: { input: BuchNeuInput },
+            { input }: { input: VeranstaltungNeuInput },
             { request }: GraphqlContext,
         ) => {
             await rolesRequired(request, 'admin', 'user');
@@ -58,7 +58,7 @@ const resolvers = {
         },
         update: async (
             _: unknown,
-            { input }: { input: BuchUpdateInput },
+            { input }: { input: VeranstaltungUpdateInput },
             { request }: GraphqlContext,
         ) => {
             await rolesRequired(request, 'admin', 'user');

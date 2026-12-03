@@ -14,8 +14,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import {
-    type BuchNeuInput,
-    type BuchUpdateInput,
+    type VeranstaltungNeuInput,
+    type VeranstaltungUpdateInput,
     type CreatePayload,
     type DeletePayload,
     type ID,
@@ -26,8 +26,8 @@ import {
     toNumber,
     toUpdate,
 } from './types.mts';
-import { BuchNeuSchema, BuchUpdateGraphQLSchema } from '../router/buch-validation.mts';
-import { create, deleteFn, update } from '../service/buch-write-service.mts';
+import { VeranstaltungNeuSchema, VeranstaltungUpdateGraphQLSchema } from '../router/veranstaltung-validation.mts';
+import { create, deleteFn, update } from '../service/veranstaltung-write-service.mts';
 import { GraphQLError } from 'graphql';
 import { NotFoundError } from '../service/errors.mts';
 import { getLogger } from '../../logger/logger.mts';
@@ -40,9 +40,9 @@ const logger = getLogger('mutation-handler');
 // -----------------------------------------------------------------------------
 
 // Validierung mit Zod
-const validateBuchNeu = (buch: BuchNeuInput) => {
+const validateVeranstaltungNeu = (veranstaltung: VeranstaltungNeuInput) => {
     try {
-        BuchNeuSchema.parse(buch);
+        VeranstaltungNeuSchema.parse(veranstaltung);
     } catch (err) {
         if (err instanceof Error) {
             const { message } = err;
@@ -70,18 +70,18 @@ const validateBuchNeu = (buch: BuchNeuInput) => {
         }
     }
 
-    logger.debug('validateBuchNeu: ok');
+    logger.debug('validateVeranstaltungNeu: ok');
 };
 
-export const createHandler = async (input: BuchNeuInput): Promise<CreatePayload> => {
+export const createHandler = async (input: VeranstaltungNeuInput): Promise<CreatePayload> => {
     logger.debug('createHandler: input=%o', input);
 
     // Validierung mit Zod
-    validateBuchNeu(input);
+    validateVeranstaltungNeu(input);
 
-    const buchCreate = toCreate(input);
-    logger.debug('createHandler: buchCreate=%o', buchCreate);
-    const id = await create(buchCreate);
+    const veranstaltungCreate = toCreate(input);
+    logger.debug('createHandler: veranstaltungCreate=%o', veranstaltungCreate);
+    const id = await create(veranstaltungCreate);
 
     logger.debug('createHandler: id=%d', id);
     return { id: toID(id) };
@@ -92,9 +92,9 @@ export const createHandler = async (input: BuchNeuInput): Promise<CreatePayload>
 // -----------------------------------------------------------------------------
 
 // Validierung mit Zod
-const validateBuchUpdate = (buch: BuchUpdateInput) => {
+const validateVeranstaltungUpdate = (veranstaltung: VeranstaltungUpdateInput) => {
     try {
-        BuchUpdateGraphQLSchema.parse(buch);
+        VeranstaltungUpdateGraphQLSchema.parse(veranstaltung);
     } catch (err) {
         if (err instanceof Error) {
             const { message } = err;
@@ -122,28 +122,28 @@ const validateBuchUpdate = (buch: BuchUpdateInput) => {
         }
     }
 
-    logger.debug('validateBuchUpdate: ok');
+    logger.debug('validateVeranstaltungUpdate: ok');
 };
 
-export const updateHandler = async (input: BuchUpdateInput): Promise<UpdatePayload> => {
+export const updateHandler = async (input: VeranstaltungUpdateInput): Promise<UpdatePayload> => {
     logger.debug('updateHandler: input=%o', input);
 
     // Validierung mit Zod
-    validateBuchUpdate(input);
+    validateVeranstaltungUpdate(input);
 
-    const buchUpdate = toUpdate(input);
-    logger.debug('updateHandler: buchUpdate=%o', buchUpdate);
+    const veranstaltungUpdate = toUpdate(input);
+    logger.debug('updateHandler: veranstaltungUpdate=%o', veranstaltungUpdate);
 
     let version: number | undefined;
     try {
         version = await update({
             id: toNumber(input.id),
-            buch: buchUpdate,
+            veranstaltung: veranstaltungUpdate,
             version: `"${input.version}"`,
         });
     } catch (err) {
         if (err instanceof NotFoundError) {
-            logger.debug('buchHandler: Kein Buch gefunden.');
+            logger.debug('veranstaltungHandler: Kein Veranstaltung gefunden.');
             throw new GraphQLError(err.message, {
                 extensions: {
                     code: 'BAD_USER_INPUT',

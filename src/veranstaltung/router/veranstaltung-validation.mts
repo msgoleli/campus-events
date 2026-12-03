@@ -22,55 +22,52 @@
 //      class-validator (ursprüngl. in Nest integriert)
 //      ata-validator (evtl. in Node und Bun integriert)
 
-import ISBN from 'isbn3';
 import { z } from 'zod';
 
-export const MAX_RATING = 5;
+export const MAX_BEWERTUNG = 5;
 
-const BuchSchema = z.strictObject({
+const VeranstaltungSchema = z.strictObject({
     // bei GraphQL ist der Typ ID i.a. ein String
     id: z.union([z.number().int().gt(0), z.string().regex(/^[1-9]\d*$/u)]),
     version: z.int().gte(0),
-    isbn: z.string().refine((isbnStr) => ISBN.parse(isbnStr)?.isValid === true, {
-        message: 'Ungültige ISBN-Nummer',
-    }),
-    rating: z.int().gte(0).lte(MAX_RATING),
-    art: z.enum(['EPUB', 'HARDCOVER', 'PAPERBACK']).optional(),
-    preis: z.number().gte(0),
-    rabatt: z.number().gt(0).lt(1).optional(),
-    lieferbar: z.boolean().optional(),
+    veranstaltungsnummer: z.string().regex(/^CAMP-\d{4}-\d{3}$/u),
+    bewertung: z.int().gte(0).lte(MAX_BEWERTUNG),
+    art: z.enum(['VORTRAG', 'WORKSHOP', 'KULTUR', 'KARRIERE']).optional(),
+    eintrittspreis: z.number().gte(0),
+    rabatt: z.number().gte(0).lt(1).optional(),
+    anmeldungOffen: z.boolean().optional(),
     // TODO Zod verwendet den Konstruktor von Date, so dass 2025-02-30 zu 2025-03-02 wird
     datum: z.coerce.date().optional(),
     homepage: z.httpUrl().optional(),
     schlagwoerter: z.array(z.string()).optional(),
 
     titel: z.strictObject({
-        titel: z.string().regex(/^\w.*/u).max(40),
-        untertitel: z.string().max(40).optional(),
+        titel: z.string().trim().min(3).max(120),
+        untertitel: z.string().trim().max(160).optional(),
     }),
     abbildungen: z
         .array(
             z.strictObject({
-                beschriftung: z.string().max(32),
-                contentType: z.string().max(16),
+                beschriftung: z.string().max(120),
+                contentType: z.string().max(100),
             }),
         )
         .optional(),
 });
 
 // https://zod.dev/compile seit Zod 4.5
-export const BuchNeuSchema = z
+export const VeranstaltungNeuSchema = z
     .compile(
-        BuchSchema.omit({
+        VeranstaltungSchema.omit({
             id: true,
             version: true,
         }),
     )
     .readonly();
 
-export const BuchUpdateSchema = z
+export const VeranstaltungUpdateSchema = z
     .compile(
-        BuchSchema.omit({
+        VeranstaltungSchema.omit({
             id: true,
             version: true,
             titel: true,
@@ -79,13 +76,13 @@ export const BuchUpdateSchema = z
     )
     .readonly();
 
-export const BuchUpdateGraphQLSchema = z
+export const VeranstaltungUpdateGraphQLSchema = z
     .compile(
-        BuchSchema.omit({ titel: true, abbildungen: true })
+        VeranstaltungSchema.omit({ titel: true, abbildungen: true })
             .partial()
             .required({ id: true, version: true }),
     )
     .readonly();
 
-export type BuchNeuType = z.infer<typeof BuchNeuSchema>;
-export type BuchUpdateType = z.infer<typeof BuchUpdateSchema>;
+export type VeranstaltungNeuType = z.infer<typeof VeranstaltungNeuSchema>;
+export type VeranstaltungUpdateType = z.infer<typeof VeranstaltungUpdateSchema>;

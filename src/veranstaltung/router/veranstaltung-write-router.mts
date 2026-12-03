@@ -14,25 +14,25 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Das Modul besteht aus Router für die Verwaltung von Bücher.
+ * Das Modul besteht aus Router für die Verwaltung von Veranstaltungen.
  * @packageDocumentation
  */
 
 import {
-    type BuchCreate,
-    type BuchFileCreated,
-    type BuchUpdate,
+    type VeranstaltungCreate,
+    type VeranstaltungsdateiCreated,
+    type VeranstaltungUpdate,
     addFile,
     create,
     deleteFn,
     update,
-} from '../service/buch-write-service.mts';
+} from '../service/veranstaltung-write-service.mts';
 import {
-    BuchNeuSchema,
-    type BuchNeuType,
-    BuchUpdateSchema,
-    type BuchUpdateType,
-} from './buch-validation.mts';
+    VeranstaltungNeuSchema,
+    type VeranstaltungNeuType,
+    VeranstaltungUpdateSchema,
+    type VeranstaltungUpdateType,
+} from './veranstaltung-validation.mts';
 import { badRequest, createProblemDetails, preconditionRequired } from '../../problem-details.mts';
 import { File } from 'node:buffer';
 import { Hono } from 'hono';
@@ -41,45 +41,45 @@ import { getLogger } from '../../logger/logger.mts';
 import { rolesRequired } from '../../security/roles-required.mts';
 
 /**
- * Router für die Verwaltung von Bücher.
+ * Router für die Verwaltung von Veranstaltungen.
  * @author [Jürgen Zimmermann](mailto:Juergen.Zimmermann@h-ka.de)
  */
 export const router = new Hono();
 
-const logger = getLogger('buch-write-router');
+const logger = getLogger('veranstaltung-write-router');
 const MAX_FILE_SIZE_BYTES = 10_485_760;
 
 // -----------------------------------------------------------------------------
 // N e u a n l e g e n
 // -----------------------------------------------------------------------------
-const buchDtoToBuchCreateInput = (buchDTO: BuchNeuType): BuchCreate => {
-    const abbildungen = buchDTO.abbildungen?.map((abbildungDTO) => {
+const veranstaltungDtoToVeranstaltungCreateInput = (veranstaltungDTO: VeranstaltungNeuType): VeranstaltungCreate => {
+    const abbildungen = veranstaltungDTO.abbildungen?.map((abbildungDTO) => {
         const abbildung = {
             beschriftung: abbildungDTO.beschriftung,
             contentType: abbildungDTO.contentType,
         };
         return abbildung;
     });
-    const buch: BuchCreate = {
+    const veranstaltung: VeranstaltungCreate = {
         version: 0,
-        isbn: buchDTO.isbn,
-        rating: buchDTO.rating,
-        art: buchDTO.art ?? null,
-        preis: buchDTO.preis,
-        rabatt: buchDTO.rabatt ?? 0,
-        lieferbar: buchDTO.lieferbar ?? false,
-        datum: buchDTO.datum ?? null,
-        homepage: buchDTO.homepage ?? null,
-        schlagwoerter: buchDTO.schlagwoerter ?? [],
+        veranstaltungsnummer: veranstaltungDTO.veranstaltungsnummer,
+        bewertung: veranstaltungDTO.bewertung,
+        art: veranstaltungDTO.art ?? null,
+        eintrittspreis: veranstaltungDTO.eintrittspreis,
+        rabatt: veranstaltungDTO.rabatt ?? 0,
+        anmeldungOffen: veranstaltungDTO.anmeldungOffen ?? false,
+        datum: veranstaltungDTO.datum ?? null,
+        homepage: veranstaltungDTO.homepage ?? null,
+        schlagwoerter: veranstaltungDTO.schlagwoerter ?? [],
         titel: {
             create: {
-                titel: buchDTO.titel.titel,
-                untertitel: buchDTO.titel.untertitel ?? null,
+                titel: veranstaltungDTO.titel.titel,
+                untertitel: veranstaltungDTO.titel.untertitel ?? null,
             },
         },
         abbildungen: { create: abbildungen ?? [] },
     };
-    return buch;
+    return veranstaltung;
 };
 
 router.post('/', rolesRequired('admin', 'user'), async (c) => {
@@ -91,11 +91,11 @@ router.post('/', rolesRequired('admin', 'user'), async (c) => {
     }
 
     // Validierung mit Zod: ZodError wird geworfen, falls Validierung nicht erfolgreich
-    const buchDTO: BuchNeuType = BuchNeuSchema.parse(requestBody);
-    logger.debug('post: buchDTO=%o', buchDTO);
+    const veranstaltungDTO: VeranstaltungNeuType = VeranstaltungNeuSchema.parse(requestBody);
+    logger.debug('post: veranstaltungDTO=%o', veranstaltungDTO);
 
-    const buch = buchDtoToBuchCreateInput(buchDTO);
-    const id = await create(buch);
+    const veranstaltung = veranstaltungDtoToVeranstaltungCreateInput(veranstaltungDTO);
+    const id = await create(veranstaltung);
 
     const location = `${createBaseUrl(c.req)}/${id}`;
     const { header, body } = c;
@@ -106,18 +106,18 @@ router.post('/', rolesRequired('admin', 'user'), async (c) => {
 // -----------------------------------------------------------------------------
 // A e n d e r n
 // -----------------------------------------------------------------------------
-const buchDtoToBuchUpdate = (buchDTO: BuchUpdateType): BuchUpdate => {
+const veranstaltungDtoToVeranstaltungUpdate = (veranstaltungDTO: VeranstaltungUpdateType): VeranstaltungUpdate => {
     return {
         version: 0,
-        isbn: buchDTO.isbn,
-        rating: buchDTO.rating,
-        art: buchDTO.art ?? null,
-        preis: buchDTO.preis,
-        rabatt: buchDTO.rabatt ?? 0,
-        lieferbar: buchDTO.lieferbar ?? false,
-        datum: buchDTO.datum ?? null,
-        homepage: buchDTO.homepage ?? null,
-        schlagwoerter: buchDTO.schlagwoerter ?? [],
+        veranstaltungsnummer: veranstaltungDTO.veranstaltungsnummer,
+        bewertung: veranstaltungDTO.bewertung,
+        art: veranstaltungDTO.art ?? null,
+        eintrittspreis: veranstaltungDTO.eintrittspreis,
+        rabatt: veranstaltungDTO.rabatt ?? 0,
+        anmeldungOffen: veranstaltungDTO.anmeldungOffen ?? false,
+        datum: veranstaltungDTO.datum ?? null,
+        homepage: veranstaltungDTO.homepage ?? null,
+        schlagwoerter: veranstaltungDTO.schlagwoerter ?? [],
     };
 };
 
@@ -146,13 +146,13 @@ router.put('/:id', rolesRequired('admin', 'user'), async (c) => {
     } catch {
         return createProblemDetails(c, badRequest, 'Ungueltiges JSON');
     }
-    const buchDTO: BuchUpdateType = BuchUpdateSchema.parse(requestBody);
-    logger.debug('put: buchDTO=%o', buchDTO);
+    const veranstaltungDTO: VeranstaltungUpdateType = VeranstaltungUpdateSchema.parse(requestBody);
+    logger.debug('put: veranstaltungDTO=%o', veranstaltungDTO);
 
-    const buch = buchDtoToBuchUpdate(buchDTO);
+    const veranstaltung = veranstaltungDtoToVeranstaltungUpdate(veranstaltungDTO);
     const neueVersion = await update({
         id: idNumber,
-        buch,
+        veranstaltung,
         version,
     });
     logger.debug('put: neueVersion=%d', neueVersion);
@@ -209,13 +209,13 @@ router.post('/:id', rolesRequired('admin', 'user'), async (c) => {
         return createProblemDetails(c, badRequest, `Datei mit ${size} Bytes`);
     }
     const buffer = Buffer.from(await file.arrayBuffer());
-    const buchFile: BuchFileCreated | undefined = await addFile(idNumber, buffer, name, size, type);
+    const veranstaltungsdatei: VeranstaltungsdateiCreated | undefined = await addFile(idNumber, buffer, name, size, type);
     logger.debug(
         'upload: id=%s, byteLength=%s, filename=%s, mimetype=%s',
-        buchFile?.id,
-        buchFile?.data.byteLength,
-        buchFile?.filename,
-        buchFile?.mimetype,
+        veranstaltungsdatei?.id,
+        veranstaltungsdatei?.data.byteLength,
+        veranstaltungsdatei?.filename,
+        veranstaltungsdatei?.mimetype,
     );
 
     const location = `${createBaseUrl(c.req)}/file/${id}`;

@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import {
-    type BuchMitTitelDTO,
-    type BuchMitTitelUndAbbildungen,
+    type VeranstaltungMitTitelDTO,
+    type VeranstaltungMitTitelUndAbbildungen,
     find,
     findAll,
-} from './buch-service.mts';
-import { Buchart, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
+} from './veranstaltung-service.mts';
+import { Veranstaltungsart, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
 import { describe, expect, test, vi } from 'vitest';
 import { type Pageable } from './pageable.mts';
 import { type Slice } from './slice.mts';
@@ -29,8 +29,8 @@ import { type Suchparameter } from './suchparameter.mts';
 // Hoisting: wird an den (Datei-) Anfang verschoben
 const { findManyMock, countMock } = vi.hoisted(() => {
     return {
-        findManyMock: vi.fn<PrismaClient['buch']['findMany']>(),
-        countMock: vi.fn<PrismaClient['buch']['count']>(),
+        findManyMock: vi.fn<PrismaClient['veranstaltung']['findMany']>(),
+        countMock: vi.fn<PrismaClient['veranstaltung']['count']>(),
     };
 });
 
@@ -38,7 +38,7 @@ const { findManyMock, countMock } = vi.hoisted(() => {
 vi.mock(import('../../config/prisma-client.mts'), () => {
     return {
         prismaClient: {
-            buch: {
+            veranstaltung: {
                 findMany: findManyMock,
                 count: countMock,
             },
@@ -49,53 +49,53 @@ vi.mock(import('../../config/prisma-client.mts'), () => {
 const paramsAlle = [undefined, {}];
 
 const titel = 'Titel';
-const isbn = '978-0-007-00644-1';
-const art = 'HARDCOVER';
-const rating = 1;
-const preisNumber = 1.1;
-const lieferbar = true;
+const veranstaltungsnummer = '978-0-007-00644-1';
+const art = 'WORKSHOP';
+const bewertung = 1;
+const eintrittspreisNumber = 1.1;
+const anmeldungOffen = true;
 const datum = '2026-02-08';
 const homepage = 'https://homepage.com';
-const buchMock: BuchMitTitelUndAbbildungen = {
+const veranstaltungMock: VeranstaltungMitTitelUndAbbildungen = {
     id: 1,
     version: 0,
-    isbn,
-    rating,
-    art: Buchart.HARDCOVER,
-    preis: new Prisma.Decimal(preisNumber),
+    veranstaltungsnummer,
+    bewertung,
+    art: Veranstaltungsart.WORKSHOP,
+    eintrittspreis: new Prisma.Decimal(eintrittspreisNumber),
     rabatt: new Prisma.Decimal(0.0123),
-    lieferbar,
+    anmeldungOffen,
     datum: new Date(datum),
     homepage,
-    schlagwoerter: ['JAVASCRIPT'],
+    schlagwoerter: ['CAMPUS'],
     erzeugt: new Date(datum),
     aktualisiert: new Date(datum),
     titel: {
         id: 11,
         titel,
         untertitel: 'Untertitel',
-        buchId: 1,
+        veranstaltungId: 1,
     },
     abbildungen: [],
 };
-const { preis, rabatt, ...buchRest } = buchMock;
-const buchMockDTO: BuchMitTitelDTO = {
-    ...buchRest,
-    preis: preis.toNumber(),
+const { eintrittspreis, rabatt, ...veranstaltungRest } = veranstaltungMock;
+const veranstaltungMockDTO: VeranstaltungMitTitelDTO = {
+    ...veranstaltungRest,
+    eintrittspreis: eintrittspreis.toNumber(),
     rabatt: rabatt.toNumber(),
 };
 
-describe('buch-service: find', () => {
+describe('veranstaltung-service: find', () => {
     test.each(paramsAlle)('alle', async (param) => {
         // given
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
-        let result: Readonly<Slice<BuchMitTitelDTO>>;
+        let result: Readonly<Slice<VeranstaltungMitTitelDTO>>;
         if (param === undefined) {
             result = await findAll(pageable);
         } else {
@@ -106,16 +106,16 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
     test('titel vorhanden', async () => {
         // given
         const suchparameter: Suchparameter = { titel };
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
@@ -125,7 +125,7 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
     test('titel nicht vorhanden', async () => {
@@ -136,17 +136,17 @@ describe('buch-service: find', () => {
 
         // when / then
         await expect(find(suchparameter as Record<string, string>, pageable)).rejects.toThrow(
-            /^Keine Buecher gefunden/u,
+            /^Keine Veranstaltungen gefunden/u,
         );
     });
 
-    test('isbn vorhanden', async () => {
+    test('veranstaltungsnummer vorhanden', async () => {
         // given
-        const suchparameter: Suchparameter = { isbn };
+        const suchparameter: Suchparameter = { veranstaltungsnummer };
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
@@ -156,16 +156,16 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
     test('art vorhanden', async () => {
         // given
         const suchparameter: Suchparameter = { art };
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
@@ -175,16 +175,16 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
-    test('rating mindestens', async () => {
+    test('bewertung mindestens', async () => {
         // given
-        const suchparameter: Suchparameter = { rating };
+        const suchparameter: Suchparameter = { bewertung };
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
@@ -194,12 +194,12 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
-    test('rating keine Zahl', async () => {
+    test('bewertung keine Zahl', async () => {
         // given
-        const suchparameter: Suchparameter = { rating: 'FALSCH' };
+        const suchparameter: Suchparameter = { bewertung: 'FALSCH' };
         const pageable: Pageable = { number: 1, size: 5 };
 
         // when / then
@@ -208,13 +208,13 @@ describe('buch-service: find', () => {
         );
     });
 
-    test('preis max', async () => {
+    test('eintrittspreis max', async () => {
         // given
-        const suchparameter: Suchparameter = { preis: preisNumber };
+        const suchparameter: Suchparameter = { eintrittspreis: eintrittspreisNumber };
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
@@ -224,16 +224,16 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
-    test('lieferbar true', async () => {
+    test('anmeldungOffen true', async () => {
         // given
-        const suchparameter: Suchparameter = { lieferbar };
+        const suchparameter: Suchparameter = { anmeldungOffen };
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
@@ -243,16 +243,16 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
     test('datum', async () => {
         // given
         const suchparameter: Suchparameter = { datum };
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
@@ -262,16 +262,16 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
     test('homepage', async () => {
         // given
         const suchparameter: Suchparameter = { homepage };
         const pageable: Pageable = { number: 1, size: 5 };
-        // return von prismaClient.buch.findMany()
-        findManyMock.mockResolvedValueOnce([buchMock]);
-        // return von prismaClient.buch.count()
+        // return von prismaClient.veranstaltung.findMany()
+        findManyMock.mockResolvedValueOnce([veranstaltungMock]);
+        // return von prismaClient.veranstaltung.count()
         countMock.mockResolvedValueOnce(1);
 
         // when
@@ -281,7 +281,7 @@ describe('buch-service: find', () => {
         const { content } = result;
 
         expect(content).toHaveLength(1);
-        expect(content[0]).toStrictEqual(buchMockDTO);
+        expect(content[0]).toStrictEqual(veranstaltungMockDTO);
     });
 
     test('suchparameter ungueltig', async () => {

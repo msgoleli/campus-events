@@ -32,7 +32,7 @@ const config = await getConfig();
 const { dbUrl } = config.db;
 
 // PrismaClient passend zur Umgebungsvariable DATABASE_URL in ".env"
-// d.h. mit PostgreSQL-User "buch" und Schema "buch"
+// d.h. mit PostgreSQL-User aus der lokalen Konfiguration und Schema "campus_events"
 export const adapter = new PrismaPg({
     connectionString: dbUrl,
 });
@@ -54,7 +54,7 @@ if (logger.isLevelEnabled('debug')) {
             'error',
         ],
         // Kommentar zu Log-Ausgabe generieren:
-        // /*prismaQuery='Buch.findMany%3A... mit base64-Codierung
+        // /*prismaQuery='Veranstaltung.findMany%3A... mit base64-Codierung
         // https://www.prisma.io/docs/orm/reference/prisma-client-reference#comments
         comments: [prismaQueryInsights()],
     });

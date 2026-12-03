@@ -20,9 +20,9 @@ enum Veranstaltungsart {
 model Veranstaltung {
   id                    Int                    @id @default(autoincrement())
   version               Int                    @default(0)
-  veranstaltungsnummer  String                 @unique @map("veranstaltungsnummer") @db.VarChar(24)
+  veranstaltungsnummer  String                 @unique @db.VarChar(24)
   bewertung             Int
-  art                   Veranstaltungsart
+  art                   Veranstaltungsart?
   eintrittspreis        Decimal                @map("eintrittspreis") @db.Decimal(8, 2)
   rabatt                Decimal                @default(0) @db.Decimal(4, 3)
   anmeldungOffen        Boolean                @default(false) @map("anmeldung_offen")

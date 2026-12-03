@@ -14,11 +14,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Das Modul besteht aus Router für die Verwaltung von Bücher.
+ * Das Modul besteht aus Router für die Verwaltung von Veranstaltungen.
  * @packageDocumentation
  */
 
-import { find, findById, findFileByBuchId, getCount } from '../service/buch-service.mts';
+import { find, findById, findFileByVeranstaltungId, getCount } from '../service/veranstaltung-service.mts';
 import { BadRequestError } from './errors.mts';
 import { Hono } from 'hono';
 import { createPage } from './page.mts';
@@ -26,12 +26,12 @@ import { createPageable } from '../service/pageable.mts';
 import { getLogger } from '../../logger/logger.mts';
 
 /**
- * Router für die Verwaltung von Bücher.
+ * Router für die Verwaltung von Veranstaltungen.
  * @author [Jürgen Zimmermann](mailto:Juergen.Zimmermann@h-ka.de)
  */
 export const router = new Hono();
 
-const logger = getLogger('buch-router');
+const logger = getLogger('veranstaltung-router');
 
 // -----------------------------------------------------------------------------
 // S u c h e   m i t   P f a d - P a r a m e t e r
@@ -59,12 +59,12 @@ router.get('/:id', async (c) => {
         return c.notFound();
     }
 
-    const buch = await findById({ id: idNumber });
+    const veranstaltung = await findById({ id: idNumber });
 
     // ETags
     // https://hono.dev/docs/api/request#header
     const ifNonMatch = req.header('If-None-Match');
-    const { version } = buch;
+    const { version } = veranstaltung;
     if (ifNonMatch === `"${version}"`) {
         logger.debug('get: Not Modified');
         // https://hono.dev/docs/api/context#body
@@ -76,8 +76,8 @@ router.get('/:id', async (c) => {
     const { header, json } = c;
     header('ETag', `"${version}"`);
 
-    logger.debug('get: %o', buch);
-    return json(buch);
+    logger.debug('get: %o', veranstaltung);
+    return json(veranstaltung);
 });
 
 // -----------------------------------------------------------------------------
@@ -107,10 +107,10 @@ router.get('/', async (c) => {
     logger.debug('get: page=%s, size=%s,  queryParams=%o', page, size, queryParams);
 
     const pageable = createPageable({ number: page, size });
-    const buecherSlice = await find(queryParams, pageable); // NOSONAR
-    const buchPage = createPage(buecherSlice, pageable);
-    logger.debug('get: buchPage=%o', buchPage);
-    return c.json(buchPage);
+    const veranstaltungenSlice = await find(queryParams, pageable); // NOSONAR
+    const veranstaltungPage = createPage(veranstaltungenSlice, pageable);
+    logger.debug('get: veranstaltungPage=%o', veranstaltungPage);
+    return c.json(veranstaltungPage);
 });
 
 // -----------------------------------------------------------------------------
@@ -135,10 +135,10 @@ router.query('/', async (c) => {
     logger.debug('query: page=%s, size=%s,  requestBody=%o', page, size, requestBody);
 
     const pageable = createPageable({ number: page, size });
-    const buecherSlice = await find(requestBody, pageable); // NOSONAR
-    const buchPage = createPage(buecherSlice, pageable);
-    logger.debug('get: buchPage=%o', buchPage);
-    return c.json(buchPage);
+    const veranstaltungenSlice = await find(requestBody, pageable); // NOSONAR
+    const veranstaltungPage = createPage(veranstaltungenSlice, pageable);
+    logger.debug('get: veranstaltungPage=%o', veranstaltungPage);
+    return c.json(veranstaltungPage);
 });
 
 // -----------------------------------------------------------------------------
@@ -152,12 +152,12 @@ router.get('/file/:id', async (c) => {
         return c.notFound();
     }
 
-    const buchFile = await findFileByBuchId(idNumber);
-    if (buchFile === undefined) {
+    const veranstaltungsdatei = await findFileByVeranstaltungId(idNumber);
+    if (veranstaltungsdatei === undefined) {
         return c.notFound();
     }
 
-    return c.body(buchFile.data, {
-        headers: { 'Content-Type': buchFile.mimetype ?? '' },
+    return c.body(veranstaltungsdatei.data, {
+        headers: { 'Content-Type': veranstaltungsdatei.mimetype ?? '' },
     });
 });

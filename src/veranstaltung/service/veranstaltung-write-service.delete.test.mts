@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { Buchart, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
+import { Veranstaltungsart, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { type BuchMitTitelUndAbbildungen } from './buch-service.mts';
-import { deleteFn } from './buch-write-service.mts';
+import { type VeranstaltungMitTitelUndAbbildungen } from './veranstaltung-service.mts';
+import { deleteFn } from './veranstaltung-write-service.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
 const { deleteMock, transactionMock, findUniqueMock } = vi.hoisted(() => {
     return {
-        deleteMock: vi.fn<Prisma.BuchDelegate['delete']>(),
+        deleteMock: vi.fn<Prisma.VeranstaltungDelegate['delete']>(),
         transactionMock: vi.fn<PrismaClient['$transaction']>(),
-        findUniqueMock: vi.fn<PrismaClient['buch']['findUnique']>(),
+        findUniqueMock: vi.fn<PrismaClient['veranstaltung']['findUnique']>(),
     };
 });
 
@@ -32,7 +32,7 @@ const { deleteMock, transactionMock, findUniqueMock } = vi.hoisted(() => {
 vi.mock(import('../../config/prisma-client.mts'), () => {
     return {
         prismaClient: {
-            buch: {
+            veranstaltung: {
                 delete: deleteMock,
                 findUnique: findUniqueMock,
             },
@@ -43,45 +43,45 @@ vi.mock(import('../../config/prisma-client.mts'), () => {
 
 const id = 50;
 const datum = '2026-05-05';
-const buch: Readonly<BuchMitTitelUndAbbildungen> = {
+const veranstaltung: Readonly<VeranstaltungMitTitelUndAbbildungen> = {
     id,
     version: 0,
-    isbn: '978-3-824-40481-0',
-    rating: 1,
-    art: Buchart.HARDCOVER,
-    preis: new Prisma.Decimal(55.5),
+    veranstaltungsnummer: '978-3-824-40481-0',
+    bewertung: 1,
+    art: Veranstaltungsart.WORKSHOP,
+    eintrittspreis: new Prisma.Decimal(55.5),
     rabatt: new Prisma.Decimal(0.055),
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: new Date(datum),
     homepage: 'https://delete.com',
-    schlagwoerter: ['JAVASCRIPT'],
+    schlagwoerter: ['CAMPUS'],
     erzeugt: new Date(datum),
     aktualisiert: new Date(datum),
     titel: {
         id: 11,
         titel: 'Titel',
         untertitel: 'Untertitel',
-        buchId: 1,
+        veranstaltungId: 1,
     },
     abbildungen: [],
 };
 
-describe('buch-write-service: update', () => {
+describe('veranstaltung-write-service: update', () => {
     beforeEach(() => {
         transactionMock.mockImplementation(
             async (transactionBody: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
                 await transactionBody({
-                    buch: {
+                    veranstaltung: {
                         delete: deleteMock,
                     },
                 } as unknown as Prisma.TransactionClient),
         );
     });
 
-    test('Buch loeschen', async () => {
+    test('Veranstaltung loeschen', async () => {
         // given
-        // return von prismaClient.buch.findUnique()
-        findUniqueMock.mockResolvedValueOnce(buch);
+        // return von prismaClient.veranstaltung.findUnique()
+        findUniqueMock.mockResolvedValueOnce(veranstaltung);
 
         // when
         const idResult = await deleteFn(id);
@@ -90,9 +90,9 @@ describe('buch-write-service: update', () => {
         expect(idResult).toBe(true);
     });
 
-    test('Buch loeschen: id nicht vorhanden', async () => {
+    test('Veranstaltung loeschen: id nicht vorhanden', async () => {
         // given
-        // return von prismaClient.buch.findUnique()
+        // return von prismaClient.veranstaltung.findUnique()
         findUniqueMock.mockResolvedValueOnce(null);
 
         // when

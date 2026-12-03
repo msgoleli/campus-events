@@ -17,18 +17,18 @@
 import { type AxiosResponse, HttpStatusCode } from 'axios';
 import { CONTENT_TYPE, restURL } from '../constants.mts';
 import { describe, expect, test } from 'vitest';
-import { type Buch } from '../../../src/generated/prisma/client.ts';
-import { type BuchMitTitel } from '../../../src/buch/service/buch-service.mts';
-import { type Page } from '../../../src/buch/router/page.mts';
+import { type Veranstaltung } from '../../../src/generated/prisma/client.ts';
+import { type VeranstaltungMitTitel } from '../../../src/veranstaltung/service/veranstaltung-service.mts';
+import { type Page } from '../../../src/veranstaltung/router/page.mts';
 import { client } from './client.mts';
 
-type BuchType = Omit<Buch, 'preis' | 'rabatt'> & {
-    preis: string;
+type VeranstaltungType = Omit<Veranstaltung, 'eintrittspreis' | 'rabatt'> & {
+    eintrittspreis: string;
     rabatt: string;
 };
 
-type BuchMitTitelType = Omit<BuchMitTitel, 'preis' | 'rabatt'> & {
-    preis: string;
+type VeranstaltungMitTitelType = Omit<VeranstaltungMitTitel, 'eintrittspreis' | 'rabatt'> & {
+    eintrittspreis: string;
     rabatt: string;
 };
 
@@ -37,10 +37,10 @@ type BuchMitTitelType = Omit<BuchMitTitel, 'preis' | 'rabatt'> & {
 // -----------------------------------------------------------------------------
 const titelArray = ['a', 'l', 't'];
 const titelNichtVorhanden = ['xxx', 'yyy', 'zzz'];
-const isbns = ['978-3-897-22583-1', '978-3-827-31552-6', '978-0-201-63361-0'];
-const ratingMin = [3, 4];
-const preisMax = [33.5, 66.6];
-const schlagwoerter = ['javascript', 'typescript'];
+const veranstaltungsnummers = ['CAMP-2026-001', 'CAMP-2026-020', 'CAMP-2026-030'];
+const bewertungMin = [3, 4];
+const eintrittspreisMax = [33.5, 66.6];
+const schlagwoerter = ['campus', 'technik'];
 const schlagwoerterNichtVorhanden = ['csharp', 'cobol'];
 
 // -----------------------------------------------------------------------------
@@ -48,29 +48,29 @@ const schlagwoerterNichtVorhanden = ['csharp', 'cobol'];
 // -----------------------------------------------------------------------------
 // Test-Suite
 describe('GET /rest', () => {
-    test.concurrent('Alle Buecher', async () => {
+    test.concurrent('Alle Veranstaltungen', async () => {
         // given
         // when
-        const { data, headers, status }: AxiosResponse<Page<BuchType>> = await client.get('');
+        const { data, headers, status }: AxiosResponse<Page<VeranstaltungType>> = await client.get('');
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
         expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
         data.content
-            .map((buch) => buch.id)
+            .map((veranstaltung) => veranstaltung.id)
             .forEach((id) => {
                 expect(id).toBeDefined();
             });
     });
 
-    test.concurrent.each(titelArray)('Buecher mit Teil-Titel %s suchen', async (titel) => {
+    test.concurrent.each(titelArray)('Veranstaltungen mit Teil-Titel %s suchen', async (titel) => {
         // given
         const params = new URLSearchParams({ titel });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, headers, status }: AxiosResponse<Page<BuchMitTitelType>> =
+        const { data, headers, status }: AxiosResponse<Page<VeranstaltungMitTitelType>> =
             await client.get(url);
 
         // then
@@ -79,16 +79,16 @@ describe('GET /rest', () => {
 
         expect(data).toBeDefined();
 
-        // Jedes Buch hat einen Titel mit dem Teilstring
+        // Jedes Veranstaltung hat einen Titel mit dem Teilstring
         data.content
-            .map((buch) => buch.titel)
+            .map((veranstaltung) => veranstaltung.titel)
             .forEach((tit) =>
                 expect(tit?.titel?.toLowerCase()).toStrictEqual(expect.stringContaining(titel)),
             );
     });
 
     test.concurrent.each(titelNichtVorhanden)(
-        'Buecher zu nicht vorhandenem Teil-Titel %s suchen',
+        'Veranstaltungen zu nicht vorhandenem Teil-Titel %s suchen',
         async (titel) => {
             // given
             const params = new URLSearchParams({ titel });
@@ -102,13 +102,13 @@ describe('GET /rest', () => {
         },
     );
 
-    test.concurrent.each(isbns)('Buch mit ISBN %s suchen', async (isbn) => {
+    test.concurrent.each(veranstaltungsnummers)('Veranstaltung mit Veranstaltungsnummer %s suchen', async (veranstaltungsnummer) => {
         // given
-        const params = new URLSearchParams({ isbn });
+        const params = new URLSearchParams({ veranstaltungsnummer });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, headers, status }: AxiosResponse<Page<BuchType>> = await client.get(url);
+        const { data, headers, status }: AxiosResponse<Page<VeranstaltungType>> = await client.get(url);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
@@ -116,60 +116,60 @@ describe('GET /rest', () => {
 
         expect(data).toBeDefined();
 
-        // 1 Buch mit der ISBN
-        const buecher = data.content;
+        // 1 Veranstaltung mit der Veranstaltungsnummer
+        const veranstaltungen = data.content;
 
-        expect(buecher).toHaveLength(1);
+        expect(veranstaltungen).toHaveLength(1);
 
-        const [buch] = buecher;
-        const isbnFound = buch?.isbn;
+        const [veranstaltung] = veranstaltungen;
+        const veranstaltungsnummerFound = veranstaltung?.veranstaltungsnummer;
 
-        expect(isbnFound).toBe(isbn);
+        expect(veranstaltungsnummerFound).toBe(veranstaltungsnummer);
     });
 
-    test.concurrent.each(ratingMin)('Buecher mit Mindest-"rating" %i suchen', async (rating) => {
+    test.concurrent.each(bewertungMin)('Veranstaltungen mit Mindest-"bewertung" %i suchen', async (bewertung) => {
         // given
-        const params = new URLSearchParams({ rating: rating.toString() });
+        const params = new URLSearchParams({ bewertung: bewertung.toString() });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, headers, status }: AxiosResponse<Page<BuchType>> = await client.get(url);
+        const { data, headers, status }: AxiosResponse<Page<VeranstaltungType>> = await client.get(url);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
         expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
-        // Jedes Buch hat eine Bewertung >= rating
+        // Jedes Veranstaltung hat eine Bewertung >= bewertung
         data.content
-            .map((buch) => buch.rating)
-            .forEach((rat) => expect(rat).toBeGreaterThanOrEqual(rating));
+            .map((veranstaltung) => veranstaltung.bewertung)
+            .forEach((rat) => expect(rat).toBeGreaterThanOrEqual(bewertung));
     });
 
-    test.concurrent.each(preisMax)('Buecher mit max. Preis %d suchen', async (preis) => {
+    test.concurrent.each(eintrittspreisMax)('Veranstaltungen mit max. Preis %d suchen', async (eintrittspreis) => {
         // given
-        const params = new URLSearchParams({ preis: preis.toString() });
+        const params = new URLSearchParams({ eintrittspreis: eintrittspreis.toString() });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, status, headers }: AxiosResponse<Page<BuchType>> = await client.get(url);
+        const { data, status, headers }: AxiosResponse<Page<VeranstaltungType>> = await client.get(url);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
         expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
-        // Jedes Buch hat einen Preis <= preis
+        // Jedes Veranstaltung hat einen Preis <= eintrittspreis
         data.content
-            .map((buch) => buch?.preis ?? 0)
-            .forEach((pr) => expect(Number(pr)).toBeLessThanOrEqual(preis));
+            .map((veranstaltung) => veranstaltung?.eintrittspreis ?? 0)
+            .forEach((pr) => expect(Number(pr)).toBeLessThanOrEqual(eintrittspreis));
     });
 
-    test.concurrent.each(schlagwoerter)('Mind. 1 Buch mit Schlagwort %s', async (schlagwort) => {
+    test.concurrent.each(schlagwoerter)('Mind. 1 Veranstaltung mit Schlagwort %s', async (schlagwort) => {
         // given
         const params = new URLSearchParams({ [schlagwort]: 'true' });
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, status, headers }: AxiosResponse<Page<BuchType>> = await client.get(url);
+        const { data, status, headers }: AxiosResponse<Page<VeranstaltungType>> = await client.get(url);
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
@@ -178,16 +178,16 @@ describe('GET /rest', () => {
         // JSON-Array mit mind. 1 JSON-Objekt
         expect(data).toBeDefined();
 
-        // Jedes Buch hat im Array der Schlagwoerter z.B. "javascript"
+        // Jedes Veranstaltung hat im Array der Schlagwoerter z.B. "campus"
         data.content
-            .map((buch) => buch.schlagwoerter)
+            .map((veranstaltung) => veranstaltung.schlagwoerter)
             .forEach((sw) =>
                 expect(sw).toStrictEqual(expect.arrayContaining([schlagwort.toUpperCase()])),
             );
     });
 
     test.concurrent.each(schlagwoerterNichtVorhanden)(
-        'Keine Buecher zu einem nicht vorhandenen Schlagwort',
+        'Keine Veranstaltungen zu einem nicht vorhandenen Schlagwort',
         async (schlagwort) => {
             const params = new URLSearchParams({ [schlagwort]: 'true' });
             const url = `${restURL}?${params}`;
@@ -200,7 +200,7 @@ describe('GET /rest', () => {
         },
     );
 
-    test.concurrent('Keine Buecher zu einer nicht-vorhandenen Property', async () => {
+    test.concurrent('Keine Veranstaltungen zu einer nicht-vorhandenen Property', async () => {
         // given
         const params = new URLSearchParams({ foo: 'bar' });
         const url = `${restURL}?${params}`;

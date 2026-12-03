@@ -18,42 +18,42 @@
  * @packageDocumentation
  */
 
-import { type Buchart, Prisma } from '../../generated/prisma/client.ts';
-import { type BuchWhereInput } from '../../generated/prisma/models/Buch.ts';
+import { type Veranstaltungsart, Prisma } from '../../generated/prisma/client.ts';
+import { type VeranstaltungWhereInput } from '../../generated/prisma/models/Veranstaltung.ts';
 import { type Suchparameter } from './suchparameter.mts';
 import { getLogger } from '../../logger/logger.mts';
 
 type Schlagwort = string | boolean | undefined;
 const buildSchlagwoerter = ({
-    javascript,
-    typescript,
-    java,
-    python,
+    campus,
+    technik,
+    kultur,
+    karriere,
 }: {
-    javascript: Schlagwort;
-    typescript: Schlagwort;
-    java: Schlagwort;
-    python: Schlagwort;
+    campus: Schlagwort;
+    technik: Schlagwort;
+    kultur: Schlagwort;
+    karriere: Schlagwort;
 }): ReadonlyArray<string> => {
     const schlagwoerter: string[] = [];
-    if (typeof javascript === 'boolean' || javascript?.toLowerCase() === 'true') {
-        schlagwoerter.push('JAVASCRIPT');
+    if (typeof campus === 'boolean' || campus?.toLowerCase() === 'true') {
+        schlagwoerter.push('CAMPUS');
     }
-    if (typeof typescript === 'boolean' || typescript?.toLowerCase() === 'true') {
-        schlagwoerter.push('TYPESCRIPT');
+    if (typeof technik === 'boolean' || technik?.toLowerCase() === 'true') {
+        schlagwoerter.push('TECHNIK');
     }
-    if (typeof java === 'boolean' || java?.toLowerCase() === 'true') {
-        schlagwoerter.push('JAVA');
+    if (typeof kultur === 'boolean' || kultur?.toLowerCase() === 'true') {
+        schlagwoerter.push('KULTUR');
     }
-    if (typeof python === 'boolean' || python?.toLowerCase() === 'true') {
-        schlagwoerter.push('PYTHON');
+    if (typeof karriere === 'boolean' || karriere?.toLowerCase() === 'true') {
+        schlagwoerter.push('KARRIERE');
     }
     return schlagwoerter;
 };
 
-/** Typdefinitionen für die Suche mit der Buch-ID. */
+/** Typdefinitionen für die Suche mit der Veranstaltung-ID. */
 export type BuildIdParams = {
-    /** ID des gesuchten Buchs. */
+    /** ID des gesuchten Veranstaltungs. */
     readonly id: number;
     /** Sollen die Abbildungen mitgeladen werden? */
     readonly mitAbbildungen?: boolean;
@@ -62,34 +62,34 @@ export type BuildIdParams = {
 const logger = getLogger('buildWhere', 'func');
 
 /**
- * WHERE-Klausel für die flexible Suche nach Büchern bauen.
+ * WHERE-Klausel für die flexible Suche nach Veranstaltungenn bauen.
  * @param suchparameter JSON-Objekt mit Suchparameter. Bei "titel" wird mit
- * einem Teilstring gesucht, bei "rating" mit einem Mindestwert, bei "preis"
+ * einem Teilstring gesucht, bei "bewertung" mit einem Mindestwert, bei "eintrittspreis"
  * mit der Obergrenze.
- * @returns BuchWhereInput
+ * @returns VeranstaltungWhereInput
  */
 // "rest properties" ab ES 2018 https://github.com/tc39/proposal-object-rest-spread
 // oxlint-disable-next-line max-lines-per-function
 export const buildWhere = ({
-    javascript,
-    typescript,
-    java,
-    python,
+    campus,
+    technik,
+    kultur,
+    karriere,
     ...restProps
 }: Suchparameter) => {
     logger.debug(
-        'build: javascript=%s, typescript=%s, java=%s, python=%s, restProps=%o',
-        javascript,
-        typescript,
-        java,
-        python,
+        'build: campus=%s, technik=%s, kultur=%s, karriere=%s, restProps=%o',
+        campus,
+        technik,
+        kultur,
+        karriere,
         restProps,
     );
 
-    // Beispiel: { titel: 'a', rating: 4, preis: 22.5, javascript: true }
+    // Beispiel: { titel: 'a', bewertung: 4, eintrittspreis: 22.5, campus: true }
     // wird zu:
-    // WHERE titel ILIKE %a% AND rating >= 4 AND preis <= 22.5 AND schlagwoerter @> '["JAVASCRIPT"]'
-    const where: BuchWhereInput = {};
+    // WHERE titel ILIKE %a% AND bewertung >= 4 AND eintrittspreis <= 22.5 AND schlagwoerter @> '["CAMPUS"]'
+    const where: VeranstaltungWhereInput = {};
 
     // Properties vom Typ number, enum, boolean, Date
     // diverse Vergleiche, z.B. Gleichheit, <= (lte), >= (gte)
@@ -105,35 +105,35 @@ export const buildWhere = ({
                     },
                 };
                 break;
-            case 'isbn':
-                where.isbn = { equals: value as string };
+            case 'veranstaltungsnummer':
+                where.veranstaltungsnummer = { equals: value as string };
                 break;
-            case 'rating': {
-                const ratingNumber = Number.parseInt(value as string, 10);
-                if (!Number.isNaN(ratingNumber)) {
-                    where.rating = { gte: ratingNumber };
+            case 'bewertung': {
+                const bewertungNumber = Number.parseInt(value as string, 10);
+                if (!Number.isNaN(bewertungNumber)) {
+                    where.bewertung = { gte: bewertungNumber };
                 }
                 break;
             }
-            case 'preis': {
-                const preisNumber = Number.parseFloat(value as string);
-                if (!Number.isNaN(preisNumber)) {
-                    where.preis = { lte: preisNumber };
+            case 'eintrittspreis': {
+                const eintrittspreisNumber = Number.parseFloat(value as string);
+                if (!Number.isNaN(eintrittspreisNumber)) {
+                    where.eintrittspreis = { lte: eintrittspreisNumber };
                 }
                 break;
             }
             case 'art':
                 // enum
-                where.art = { equals: value as Buchart };
+                where.art = { equals: value as Veranstaltungsart };
                 break;
-            case 'lieferbar': {
-                let lieferbar = true;
+            case 'anmeldungOffen': {
+                let anmeldungOffen = true;
                 if (typeof value === 'string') {
-                    lieferbar = value.toLowerCase() === 'true';
+                    anmeldungOffen = value.toLowerCase() === 'true';
                 } else if (typeof value === 'boolean') {
-                    lieferbar = value;
+                    anmeldungOffen = value;
                 }
-                where.lieferbar = { equals: lieferbar };
+                where.anmeldungOffen = { equals: anmeldungOffen };
                 break;
             }
             case 'datum':
@@ -148,10 +148,10 @@ export const buildWhere = ({
     });
 
     const schlagwoerter = buildSchlagwoerter({
-        javascript,
-        typescript,
-        java,
-        python,
+        campus,
+        technik,
+        kultur,
+        karriere,
     });
     if (schlagwoerter.length > 0) {
         // https://www.prisma.io/docs/orm/prisma-client/special-fields-and-types/working-with-json-fields#json-object-arrays
