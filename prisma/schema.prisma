@@ -8,69 +8,69 @@ datasource db {
   schemas  = ["campus_events"]
 }
 
-enum EventCategory {
-  LECTURE
+enum Veranstaltungsart {
+  VORTRAG
   WORKSHOP
-  CULTURE
-  CAREER
+  KULTUR
+  KARRIERE
 
   @@schema("campus_events")
 }
 
-model Event {
-  id                 Int           @id @default(autoincrement())
-  version            Int           @default(0)
-  eventCode          String        @unique @map("event_code") @db.VarChar(24)
-  rating             Int
-  category           EventCategory
-  entryFee           Decimal       @map("entry_fee") @db.Decimal(8, 2)
-  discount           Decimal       @default(0) @db.Decimal(4, 3)
-  registrationOpen   Boolean       @default(false) @map("registration_open")
-  eventDate          DateTime?     @map("event_date") @db.Date
-  homepage           String?       @db.Text
-  keywords           String[]      @default([])
-  title              EventTitle?
-  images             EventImage[]
-  file               EventFile?
-  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+model Veranstaltung {
+  id                    Int                    @id @default(autoincrement())
+  version               Int                    @default(0)
+  veranstaltungsnummer  String                 @unique @map("veranstaltungsnummer") @db.VarChar(24)
+  bewertung             Int
+  art                   Veranstaltungsart
+  eintrittspreis        Decimal                @map("eintrittspreis") @db.Decimal(8, 2)
+  rabatt                Decimal                @default(0) @db.Decimal(4, 3)
+  anmeldungOffen        Boolean                @default(false) @map("anmeldung_offen")
+  datum                 DateTime?              @db.Date
+  homepage              String?                @db.Text
+  schlagwoerter         Json?
+  titel                 Titel?
+  abbildungen           Abbildung[]
+  veranstaltungsdatei   Veranstaltungsdatei?
+  erzeugt               DateTime               @default(now()) @db.Timestamptz(6)
+  aktualisiert          DateTime               @updatedAt @db.Timestamptz(6)
 
-  @@index([category, eventDate])
-  @@map("event")
+  @@index([art, datum])
+  @@map("veranstaltung")
   @@schema("campus_events")
 }
 
-model EventTitle {
-  id         Int      @id @default(autoincrement())
-  title      String   @db.VarChar(120)
-  subtitle   String?  @db.VarChar(160)
-  eventId    Int      @unique @map("event_id")
-  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+model Titel {
+  id                     Int           @id @default(autoincrement())
+  titel                  String        @db.VarChar(120)
+  untertitel             String?       @db.VarChar(160)
+  veranstaltungId        Int           @unique @map("veranstaltung_id")
+  veranstaltung          Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
 
-  @@map("event_title")
+  @@map("titel")
   @@schema("campus_events")
 }
 
-model EventImage {
-  id          Int      @id @default(autoincrement())
-  caption     String   @db.VarChar(120)
-  contentType String   @map("content_type") @db.VarChar(100)
-  eventId     Int      @map("event_id")
-  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+model Abbildung {
+  id                Int           @id @default(autoincrement())
+  beschriftung      String        @db.VarChar(120)
+  contentType       String        @map("content_type") @db.VarChar(100)
+  veranstaltungId   Int           @map("veranstaltung_id")
+  veranstaltung     Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
 
-  @@index([eventId])
-  @@map("event_image")
+  @@index([veranstaltungId])
+  @@map("abbildung")
   @@schema("campus_events")
 }
 
-model EventFile {
-  id       Int      @id @default(autoincrement())
-  data     Bytes
-  filename String   @db.VarChar(255)
-  mimetype String?  @db.VarChar(100)
-  eventId  Int      @unique @map("event_id")
-  event    Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+model Veranstaltungsdatei {
+  id                Int           @id @default(autoincrement())
+  data              Bytes
+  filename          String        @db.VarChar(255)
+  mimetype          String?       @db.VarChar(100)
+  veranstaltungId   Int           @unique @map("veranstaltung_id")
+  veranstaltung     Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
 
-  @@map("event_file")
+  @@map("veranstaltungsdatei")
   @@schema("campus_events")
 }

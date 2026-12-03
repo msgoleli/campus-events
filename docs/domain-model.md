@@ -6,18 +6,18 @@ Die Anwendung katalogisiert Vorträge, Workshops und Kulturveranstaltungen an ei
 
 ## Entitäten
 
-- **Veranstaltung (`Event`)**: eindeutiger Veranstaltungscode, Kategorie, Bewertung, Eintrittspreis, Rabatt, Anmeldestatus, Datum, Homepage und Stichwörter.
-- **Veranstaltungstitel (`EventTitle`)**: Titel und Untertitel einer Veranstaltung.
-- **Veranstaltungsbild (`EventImage`)**: Bildunterschrift und Medientyp. Eine Veranstaltung kann mehrere Bilder haben.
-- **Veranstaltungsdatei (`EventFile`)**: optionale Programmdatei mit Dateiinhalt, Name und MIME-Typ.
+- **Veranstaltung (`Veranstaltung`)**: eindeutige Veranstaltungsnummer, Kategorie, Bewertung, Eintrittspreis, Rabatt, Anmeldestatus, Datum, Homepage und Stichwörter.
+- **Titel (`Titel`)**: Titel und Untertitel einer Veranstaltung.
+- **Abbildung (`Abbildung`)**: Bildunterschrift und Medientyp. Eine Veranstaltung kann mehrere Bilder haben.
+- **Veranstaltungsdatei (`Veranstaltungsdatei`)**: optionale Programmdatei mit Dateiinhalt, Name und MIME-Typ.
 
 ## Beziehungen
 
 ```mermaid
 erDiagram
-    EVENT ||--o| EVENT_TITLE : hat
-    EVENT ||--o{ EVENT_IMAGE : zeigt
-    EVENT ||--o| EVENT_FILE : enthaelt
+    VERANSTALTUNG ||--o| TITEL : hat
+    VERANSTALTUNG ||--o{ ABBILDUNG : zeigt
+    VERANSTALTUNG ||--o| VERANSTALTUNGSDATEI : enthaelt
 ```
 
 Das Modell verwendet dieselben vier Entitäten und Beziehungstypen wie die Projektvorlage: eine optionale 1:1-Beziehung zum Titel, eine 1:n-Beziehung zu Bildern und eine optionale 1:1-Beziehung zu einer Datei.
