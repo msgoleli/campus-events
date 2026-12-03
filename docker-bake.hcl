@@ -26,22 +26,22 @@ group "default" {
   # targets = ["hardened", "trixie", "alpine", "bun"]
 }
 target "hardened" {
-  tags = ["docker.io/juergenzimmermann/buch:2026.10.1-hardened"]
+  tags = ["campus-events-api:local"]
   #dockerfile = "Dockerfile"
   #no-cache = true
 }
 
 target "trixie" {
-  tags = ["docker.io/juergenzimmermann/buch:2026.10.1-trixie"]
+  tags = ["campus-events-api:trixie"]
   dockerfile = "Dockerfile.trixie"
 }
 
 target "alpine" {
-  tags = ["docker.io/juergenzimmermann/buch:2026.10.1-alpine"]
+  tags = ["campus-events-api:alpine"]
   dockerfile = "Dockerfile.alpine"
 }
 
 target "bun" {
-  tags = ["docker.io/juergenzimmermann/buch:2026.10.1-bun"]
+  tags = ["campus-events-api:bun"]
   dockerfile = "Dockerfile.bun"
 }

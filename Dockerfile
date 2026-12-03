@@ -16,16 +16,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Aufruf:   docker build --tag juergenzimmermann/buch:2026.10.1-hardened .
+# Aufruf:   docker build --tag campus-events-api:local .
 #               ggf. --progress=plain
 #               ggf. --no-cache
 #
 #           Windows:   Get-Content Dockerfile | docker run --rm --interactive hadolint/hadolint:v2.15.1-debian
 #           macOS:     cat Dockerfile | docker run --rm --interactive hadolint/hadolint:v2.15.1-debian
 #
-#           docker debug juergenzimmermann/buch:2026.10.1-hardened
+#           docker debug campus-events-api:local
 #           docker network ls
-#           docker save juergenzimmermann/buch:2026.10.1-hardened > buch.tar
+#           docker save campus-events-api:local > campus-events-api.tar
 
 # https://docs.docker.com/engine/reference/builder/#syntax
 # https://github.com/moby/buildkit/blob/master/frontend/dockerfile/docs/reference.md
@@ -154,8 +154,8 @@ HEALTHCHECK --interval=30s --timeout=3s --retries=1 \
 # Anzeige bei "docker inspect ..."
 # https://specs.opencontainers.org/image-spec/annotations
 # https://spdx.org/licenses
-LABEL org.opencontainers.image.title="buch" \
-  org.opencontainers.image.description="Appserver buch mit 'hardened' Basis-Image Node und Debian 13" \
+LABEL org.opencontainers.image.title="Campus Events API" \
+  org.opencontainers.image.description="REST- und GraphQL-API für Campus-Veranstaltungen" \
   org.opencontainers.image.version="2026.10.1-hardened" \
   org.opencontainers.image.licenses="GPL-3.0-or-later" \
   org.opencontainers.image.authors="Juergen.Zimmermann@h-ka.de"

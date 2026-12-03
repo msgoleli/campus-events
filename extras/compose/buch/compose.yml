@@ -14,7 +14,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Aufruf:   docker compose up
-#           docker compose exec buch bash   # "ash" bei Alpine
+#           docker compose exec campus-events-api bash   # "ash" bei Alpine
 #             id
 #             env
 #             pwd
@@ -40,11 +40,11 @@ include:
 
 # https://docs.docker.com/reference/compose-file/services
 services:
-  buch:
-    image: juergenzimmermann/buch:2026.10.1-hardened
-    #image: juergenzimmermann/buch:2026.10.1-trixie
-    #image: juergenzimmermann/buch:2026.10.1-alpine
-    #image: juergenzimmermann/buch:2026.10.1-bun
+  campus-events-api:
+    image: campus-events-api:local
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
     #entrypoint: ["/bin/bash", "-c", "echo 'Container als bash gestartet.' && sleep infinity"]
     # (d)ash = (Debian) Almquist Shell
     #entrypoint: ["/bin/ash", "-c", "echo 'Container als ash gestartet.' && sleep infinity"]
@@ -76,7 +76,7 @@ services:
     networks: [acme-network]
     env_file: .env
     # generierter Rechnername, damit die Abfrage bzgl. Docker funktioniert
-    #hostname: buch
+    #hostname: campus-events-api
     cap_drop: [ALL]
     deploy:
       resources:
