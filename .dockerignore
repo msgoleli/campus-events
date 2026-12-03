@@ -5,7 +5,6 @@
 .vscode
 dist
 node_modules
-prisma
 tests
 .editorconfig
 .gitignore
