@@ -1,33 +1,31 @@
-# Domänenmodell: Campus-Veranstaltungen
+# Domänenmodell: Campus-Veranstaltungskatalog
 
 ## Zweck
 
-Die Anwendung verwaltet Veranstaltungen einer Hochschule, deren Veranstaltungsorte und Anmeldungen. Das Modell deckt Planung und Teilnahme ab, statt nur einzelne Katalogobjekte zu speichern.
+Die Anwendung katalogisiert Vorträge, Workshops und Kulturveranstaltungen an einer Hochschule. Organisatoren können Einträge pflegen, Bilder und ein Programm-Dokument hinterlegen; Interessierte finden Veranstaltungen über Kategorie, Datum und Stichwörter.
 
 ## Entitäten
 
-- **Veranstaltung**: Titel, Beschreibung, Beginn und Ende, Kategorie, Teilnahmegebühr und Veröffentlichungsstatus.
-- **Veranstaltungsort**: Gebäude, Raum und maximale Platzanzahl. Ein Ort kann mehrere Veranstaltungen beherbergen.
-- **Teilnehmer**: Name und Hochschul-E-Mail-Adresse.
-- **Anmeldung**: Verknüpft einen Teilnehmer mit einer Veranstaltung und speichert Buchungszeitpunkt sowie Status. Eine Person darf sich zu einer Veranstaltung nur einmal anmelden.
-- **Schlagwort**: Beschreibendes Stichwort, das mehreren Veranstaltungen zugeordnet werden kann.
+- **Veranstaltung (`Event`)**: eindeutiger Veranstaltungscode, Kategorie, Bewertung, Eintrittspreis, Rabatt, Anmeldestatus, Datum, Homepage und Stichwörter.
+- **Veranstaltungstitel (`EventTitle`)**: Titel und Untertitel einer Veranstaltung.
+- **Veranstaltungsbild (`EventImage`)**: Bildunterschrift und Medientyp. Eine Veranstaltung kann mehrere Bilder haben.
+- **Veranstaltungsdatei (`EventFile`)**: optionale Programmdatei mit Dateiinhalt, Name und MIME-Typ.
 
 ## Beziehungen
 
 ```mermaid
 erDiagram
-    VERANSTALTUNGSORT ||--o{ VERANSTALTUNG : beherbergt
-    VERANSTALTUNG ||--o{ ANMELDUNG : hat
-    TEILNEHMER ||--o{ ANMELDUNG : taetigt
-    VERANSTALTUNG }o--o{ SCHLAGWORT : markiert
+    EVENT ||--o| EVENT_TITLE : hat
+    EVENT ||--o{ EVENT_IMAGE : zeigt
+    EVENT ||--o| EVENT_FILE : enthaelt
 ```
 
-Die Anmeldung ist eine eigene Entität der n:m-Beziehung zwischen Teilnehmer und Veranstaltung. So lassen sich Anmeldestatus und Buchungszeitpunkt fachlich korrekt speichern. Ein eindeutiger Schlüssel aus `veranstaltungId` und `teilnehmerId` verhindert doppelte Anmeldungen.
+Das Modell verwendet dieselben vier Entitäten und Beziehungstypen wie die Projektvorlage: eine optionale 1:1-Beziehung zum Titel, eine 1:n-Beziehung zu Bildern und eine optionale 1:1-Beziehung zu einer Datei.
 
 ## Geschäftsregeln
 
-1. Das Ende einer Veranstaltung liegt nach ihrem Beginn.
-2. Die Teilnehmerzahl einer Veranstaltung darf die Kapazität des Veranstaltungsorts nicht überschreiten.
-3. Für eine Kombination aus Veranstaltung und Teilnehmer gibt es höchstens eine Anmeldung.
-4. Eine Anmeldung kann bestätigt, storniert oder auf eine Warteliste gesetzt werden.
-5. Eine Veranstaltung kann nur veröffentlicht werden, wenn ein Titel, ein Zeitraum und ein Veranstaltungsort vorhanden sind.
+1. Jeder Veranstaltungscode ist eindeutig.
+2. Bewertungen liegen zwischen 0 und 5.
+3. Eintrittspreise sind nicht negativ; Rabatte liegen zwischen 0 und 1.
+4. Titel und Untertitel gehören zur Veranstaltung und werden gemeinsam mit ihr gelöscht.
+5. Bilder und Programmdateien gehören genau einer Veranstaltung; beim Löschen werden sie ebenfalls entfernt.

@@ -1,10 +1,10 @@
 # Campus Events
 
-Campus Events ist eine REST- und GraphQL-API zur Planung von Veranstaltungen an einer Hochschule. Das Projekt baut die vorhandene Hono-Anwendung als eigenes Studienprojekt zu einem Campus-Veranstaltungskatalog um.
+Campus Events ist eine REST- und GraphQL-API für einen Veranstaltungskatalog an einer Hochschule. Das Projekt übernimmt Aufbau und Technik der vorhandenen Hono-Anwendung und ändert deren Fachthema.
 
 ## Fachlicher Umfang
 
-Veranstaltungen haben einen Titel, eine Beschreibung, einen Zeitraum, eine Kategorie und einen Status. Sie finden an einem Ort statt und können von Teilnehmenden gebucht werden. Eine Buchung verbindet eine Person mit einer Veranstaltung und speichert zusätzlich den Buchungsstatus und den Zeitpunkt. Dadurch entsteht zwischen Personen und Veranstaltungen eine Viele-zu-viele-Beziehung mit eigenen Fachdaten.
+Veranstaltungen haben einen eindeutigen Code, eine Kategorie, eine Bewertung, Eintrittspreis und Rabatt sowie Datum, Homepage und Stichwörter. Titel, Bilder und eine Programmdatei werden als eigene verbundene Entitäten gespeichert.
 
 Das Modell und die Kardinalitäten stehen in [docs/domain-model.md](docs/domain-model.md).
 
@@ -26,7 +26,7 @@ pnpm prisma7 generate
 pnpm dev:ts
 ```
 
-Die API stellt REST-Endpunkte unter `/rest` sowie GraphQL unter `/graphql` bereit. Entwicklungs- und Verbindungsdetails werden ergänzt, sobald das neue Domänenmodell in Schema und Routen umgesetzt ist.
+Die API stellt REST-Endpunkte unter `/rest` sowie GraphQL unter `/graphql` bereit. REST-Endpunkte und Beispielanfragen folgen der Struktur der Vorlage.
 
 ## Herkunft und Lizenz
 

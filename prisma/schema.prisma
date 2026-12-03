@@ -17,105 +17,60 @@ enum EventCategory {
   @@schema("campus_events")
 }
 
-enum EventStatus {
-  DRAFT
-  PUBLISHED
-  CANCELLED
-
-  @@schema("campus_events")
-}
-
-enum RegistrationStatus {
-  CONFIRMED
-  WAITLISTED
-  CANCELLED
-
-  @@schema("campus_events")
-}
-
-model Venue {
-  id           Int           @id @default(autoincrement())
-  name         String        @db.VarChar(120)
-  building     String        @db.VarChar(120)
-  room         String        @db.VarChar(40)
-  capacity     Int
-  events       Event[]
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  @@unique([building, room])
-  @@map("venue")
-  @@schema("campus_events")
-}
-
 model Event {
-  id              Int                  @id @default(autoincrement())
-  version         Int                  @default(0)
-  eventCode       String               @unique @map("event_code") @db.VarChar(24)
-  title           String               @db.VarChar(120)
-  description     String               @db.Text
-  startAt         DateTime             @map("start_at") @db.Timestamptz(6)
-  endAt           DateTime             @map("end_at") @db.Timestamptz(6)
-  category        EventCategory
-  entryFee        Decimal              @default(0) @map("entry_fee") @db.Decimal(8, 2)
-  status          EventStatus          @default(DRAFT)
-  venueId         Int                  @map("venue_id")
-  venue           Venue                @relation(fields: [venueId], references: [id], onDelete: Restrict)
-  registrations   Registration[]
-  tags            EventTag[]
-  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                 Int           @id @default(autoincrement())
+  version            Int           @default(0)
+  eventCode          String        @unique @map("event_code") @db.VarChar(24)
+  rating             Int
+  category           EventCategory
+  entryFee           Decimal       @map("entry_fee") @db.Decimal(8, 2)
+  discount           Decimal       @default(0) @db.Decimal(4, 3)
+  registrationOpen   Boolean       @default(false) @map("registration_open")
+  eventDate          DateTime?     @map("event_date") @db.Date
+  homepage           String?       @db.Text
+  keywords           String[]      @default([])
+  title              EventTitle?
+  images             EventImage[]
+  file               EventFile?
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index([startAt])
-  @@index([status, category])
+  @@index([category, eventDate])
   @@map("event")
   @@schema("campus_events")
 }
 
-model Participant {
-  id            Int            @id @default(autoincrement())
-  firstName     String         @map("first_name") @db.VarChar(80)
-  lastName      String         @map("last_name") @db.VarChar(80)
-  email         String         @unique @db.VarChar(254)
-  registrations Registration[]
-  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+model EventTitle {
+  id         Int      @id @default(autoincrement())
+  title      String   @db.VarChar(120)
+  subtitle   String?  @db.VarChar(160)
+  eventId    Int      @unique @map("event_id")
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
-  @@map("participant")
+  @@map("event_title")
   @@schema("campus_events")
 }
 
-model Registration {
-  id            Int                @id @default(autoincrement())
-  status        RegistrationStatus @default(CONFIRMED)
-  registeredAt  DateTime           @default(now()) @map("registered_at") @db.Timestamptz(6)
-  eventId       Int                @map("event_id")
-  event         Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  participantId Int                @map("participant_id")
-  participant   Participant        @relation(fields: [participantId], references: [id], onDelete: Cascade)
+model EventImage {
+  id          Int      @id @default(autoincrement())
+  caption     String   @db.VarChar(120)
+  contentType String   @map("content_type") @db.VarChar(100)
+  eventId     Int      @map("event_id")
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
-  @@unique([eventId, participantId])
-  @@index([participantId, status])
-  @@map("registration")
+  @@index([eventId])
+  @@map("event_image")
   @@schema("campus_events")
 }
 
-model Tag {
-  id     Int        @id @default(autoincrement())
-  name   String     @unique @db.VarChar(40)
-  events EventTag[]
+model EventFile {
+  id       Int      @id @default(autoincrement())
+  data     Bytes
+  filename String   @db.VarChar(255)
+  mimetype String?  @db.VarChar(100)
+  eventId  Int      @unique @map("event_id")
+  event    Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
-  @@map("tag")
-  @@schema("campus_events")
-}
-
-model EventTag {
-  eventId Int   @map("event_id")
-  event   Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  tagId   Int   @map("tag_id")
-  tag     Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
-
-  @@id([eventId, tagId])
-  @@index([tagId])
-  @@map("event_tag")
+  @@map("event_file")
   @@schema("campus_events")
 }
