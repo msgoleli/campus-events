@@ -1,0 +1,11 @@
+id;version;veranstaltungsnummer;bewertung;art;eintrittspreis;rabatt;anmeldung_offen;datum;homepage;schlagwoerter;erzeugt;aktualisiert
+1;0;CAMP-2026-001;4;VORTRAG;11.1;0.011;true;2027-02-01;https://events.example.edu/event-001;"[""TECHNIK""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+20;0;CAMP-2026-020;3;WORKSHOP;22.2;0.022;true;2027-02-02;https://events.example.edu/event-020;"[""TECHNIK"",""CAMPUS""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+30;0;CAMP-2026-030;2;KULTUR;33.3;0.033;true;2027-02-03;https://events.example.edu/event-030;"[""CAMPUS"",""KULTUR""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+40;0;CAMP-2026-040;4;KARRIERE;44.4;0.044;false;2027-02-04;https://events.example.edu/event-040;"[""KARRIERE""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+50;0;CAMP-2026-050;5;VORTRAG;55.5;0.055;true;2027-02-05;https://events.example.edu/event-050;"[""TECHNIK""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+60;0;CAMP-2026-060;4;WORKSHOP;66.6;0.066;true;2027-02-06;https://events.example.edu/event-060;"[""CAMPUS""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+70;0;CAMP-2026-070;1;KULTUR;77.7;0.077;true;2027-02-07;https://events.example.edu/event-070;"[""KULTUR""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+80;0;CAMP-2026-080;4;KARRIERE;88.8;0.088;false;2027-02-08;https://events.example.edu/event-080;"[""KARRIERE"",""CAMPUS""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+90;0;CAMP-2026-090;5;VORTRAG;99.9;0.099;true;2027-02-09;https://events.example.edu/event-090;"[""TECHNIK"",""CAMPUS""]";2026-12-01 10:00:00;2026-12-01 10:00:00
+100;0;CAMP-2026-100;3;WORKSHOP;100;0;true;2027-02-10;https://events.example.edu/event-100;"[""CAMPUS""]";2026-12-01 10:00:00;2026-12-01 10:00:00

@@ -13,19 +13,19 @@
 -- You should have received a copy of the GNU General Public License
 -- along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
--- Aufruf:   psql --dbname=postgres --username=postgres --file=/init/buch/sql/create-db.sql
+-- Aufruf:   psql --dbname=postgres --username=postgres --file=/init/campus-events/sql/create-db.sql
 
 -- https://www.postgresql.org/docs/current/sql-createuser.html
 -- https://www.postgresql.org/docs/current/sql-createrole.html
-CREATE USER buch PASSWORD 'p';
+CREATE USER campus_events PASSWORD 'p';
 
 -- https://www.postgresql.org/docs/current/sql-createdatabase.html
-CREATE DATABASE buch;
+CREATE DATABASE campus_events;
 
 -- https://www.postgresql.org/docs/current/role-attributes.html
 -- https://www.postgresql.org/docs/current/ddl-priv.html
 -- https://www.postgresql.org/docs/current/sql-grant.html
-GRANT ALL ON DATABASE buch TO buch;
+GRANT ALL ON DATABASE campus_events TO campus_events;
 
 -- https://www.postgresql.org/docs/current/sql-createtablespace.html
-CREATE TABLESPACE buchspace OWNER buch LOCATION '/tablespace/buch';
+CREATE TABLESPACE campus_events OWNER campus_events LOCATION '/tablespace/campus_events';
