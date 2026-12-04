@@ -44,6 +44,5 @@ const dbPopulate = async (token: string) => {
 // oxlint-disable-next-line import/no-default-export
 export default async function setup() {
     const token = await getToken('admin', 'p');
-    console.log(`setup: token=${token}`);
     await dbPopulate(token);
 }

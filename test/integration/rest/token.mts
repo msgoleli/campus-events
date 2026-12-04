@@ -38,11 +38,7 @@ export const getToken = async (username: string, password: string) => {
         data.access_token === undefined ||
         typeof data.access_token !== 'string'
     ) {
-        console.error(`!!!tokenURL=${tokenURL}`);
-        console.error(`!!!username=${username}, password=${password}`);
-        console.error(`!!!status=${status}`);
-        console.error('!!!body=%j', data);
-        throw new Error('Statuscode ist nicht 200 oder kein String als Token');
+        throw new Error(`Token-Anfrage fehlgeschlagen (HTTP ${status}).`);
     }
     return data.access_token;
 };
