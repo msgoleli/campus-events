@@ -39,7 +39,6 @@ const getToken = (req: HonoRequest) => {
         throw new UnauthorizedError('Authorization fehlt im Header');
     }
     const token = auth.slice(7); // oxlint-disable-line no-magic-numbers
-    logger.debug('getToken: token=%s', token);
     return token;
 };
 
