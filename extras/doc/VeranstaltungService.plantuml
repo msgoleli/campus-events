@@ -24,36 +24,36 @@ package generated.prisma {
   class Prisma
   note right: + bedeutet innere Klasse
 
-  class BuchGetPayload<T>
-  Prisma +-- BuchGetPayload
+  class VeranstaltungGetPayload<T>
+  Prisma +-- VeranstaltungGetPayload
 }
 
 package config {
     object prismaClient <<singleton>>
 }
 
-package buch {
+package veranstaltung {
   package service #DDDDDD {
     exception NotFoundError
 
     object buildWhere <<singleton>>
     class Slice
 
-    class BuchService << control >> {
-      + async findById(id: number): Promise<Readonly<BuchGetPayload<>>>
-      + async find(suchparameter?: Record<string, any>): Promise<Readonly<Slice<BuchGetPayload>>>
+    class VeranstaltungService << control >> {
+      + async findById(id: number): Promise<Readonly<VeranstaltungGetPayload<>>>
+      + async find(suchparameter?: Record<string, any>): Promise<Readonly<Slice<VeranstaltungGetPayload>>>
     }
 
-    BuchService ..> buildWhere
+    VeranstaltungService ..> buildWhere
 
-    BuchService .up.> NotFoundError
+    VeranstaltungService .up.> NotFoundError
 
-    BuchService .up.> Promise
-    BuchService .up.> Readonly
-    BuchService ..> BuchGetPayload
-    BuchService ..> Slice
+    VeranstaltungService .up.> Promise
+    VeranstaltungService .up.> Readonly
+    VeranstaltungService ..> VeranstaltungGetPayload
+    VeranstaltungService ..> Slice
 
-    BuchService ..> prismaClient
+    VeranstaltungService ..> prismaClient
 
     Promise .[hidden]right.> Readonly
   }

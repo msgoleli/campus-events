@@ -1,22 +1,12 @@
-// Copyright (C) 2019 - present Juergen Zimmermann, Hochschule Karlsruhe
+// Copyright (C) 2026 - present Musa Goleli
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// Preview durch <Strg><Shift>v
-
-= Projekthandbuch
-Jürgen Zimmermann <Juergen.Zimmermann@h-ka.de>
+= Campus Events Projekthandbuch
+Musa Goleli
 :doctype: book
 :toc: left
 :sectanchors:
@@ -24,24 +14,24 @@ Jürgen Zimmermann <Juergen.Zimmermann@h-ka.de>
 :sectnums:
 :source-highlighter: highlight.js
 :icons: font
-// :kroki-server-url: https://kroki.io
 
-// https://github.com/asciidoctor/asciidoctorj
-// https://github.com/asciidoctor/asciidoctor-diagram
-// http://de.plantuml.com/classes.html
-// http://de.plantuml.com/component.html
-// https://github.com/odrotbohm/asciidoctor-plantuml
+== Projektüberblick
 
-IMPORTANT: Copyright (C) 2020 - present Jürgen Zimmermann, Hochschule Karlsruhe. +
-           Free use of this software is granted under the terms of the
-           GNU General Public License (GPL) v3. +
-           For the full text of the license, see the http://www.gnu.org/licenses/gpl-3.0.html[license] file.
+Campus Events verwaltet Veranstaltungen eines Hochschulcampus. Gäste können
+Veranstaltungen suchen und Details lesen. Angemeldete Nutzerinnen und Nutzer
+können Veranstaltungen anlegen und bearbeiten. Löschungen sind der Admin-Rolle
+vorbehalten.
 
-== Der Applikationsserver
+Das fachliche Modell umfasst vier Entitäten: `Veranstaltung`, `Titel`,
+`Abbildung` und `Veranstaltungsdatei`. Eine Veranstaltung besitzt optional
+einen Titel und eine Programmdatei und kann mehrere Abbildungen enthalten.
 
-=== Der Applikationsserver im Überblick
+== Anwendungsfälle
 
-Sed porttitor lectus nibh. Nulla porttitor accumsan tincidunt.
+Die REST- und GraphQL-Schnittstellen bieten Suche und Detailabfragen. Neue
+Veranstaltungen können Admin- und User-Konten anlegen. Beide Rollen können
+Veranstaltungen bearbeiten. Nur Admin-Konten dürfen Veranstaltungen löschen.
+Keycloak stellt OIDC/OAuth-2-Tokens mit den benötigten Rollen bereit.
 
 .Use Cases
 [plantuml,use-cases,svg]
@@ -49,69 +39,66 @@ Sed porttitor lectus nibh. Nulla porttitor accumsan tincidunt.
 include::use-cases.plantuml[]
 ----
 
-Quisque velit nisi, pretium ut lacinia in, elementum id enim. Nulla porttitor
-accumsan tincidunt.
+== Architektur
 
-.Komponentendiagramm
+Hono stellt REST-Routen und die GraphQL-Anbindung bereit. GraphQL Yoga führt
+Queries und Mutations aus. Zod validiert Eingaben. Die Services greifen über
+Prisma auf PostgreSQL zu. Keycloak stellt Identitäten und Rollen bereit.
+
+.Komponenten
 [plantuml,komponenten,svg]
 ----
 include::komponenten.plantuml[]
 ----
 
-=== Die REST-Schnittstelle
+== REST-Schnittstelle
 
-Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia
-Curae; Donec velit neque, auctor sit amet aliquam vel, ullamcorper sit amet
-ligula. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere
-cubilia Curae; Donec velit neque, auctor sit amet aliquam vel, ullamcorper sit
-amet ligula.
+Die REST-Schnittstelle stellt Lesezugriffe unter `/rest` sowie geschützte
+Schreibzugriffe für Veranstaltungen bereit. `POST` und `PUT` benötigen die
+Rolle `admin` oder `user`; `DELETE` benötigt `admin`. `If-Match` und
+`If-None-Match` unterstützen die Versionsprüfung.
 
-.Router für Lesezugriffe an der REST-Schnittstelle
-[plantuml,buch-router,svg]
+.Router für Lesezugriffe
+[plantuml,veranstaltung-router,svg]
 ----
-include::buch-router.plantuml[]
+include::veranstaltung-router.plantuml[]
 ----
 
-Curabitur arcu erat, accumsan id imperdiet et, porttitor at sem. Donec
-sollicitudin molestie malesuada.
+.Router für Schreibzugriffe
+[plantuml,veranstaltung-write-router,svg]
+----
+include::veranstaltung-write-router.plantuml[]
+----
 
-."Sequenzdiagramm" mit den Methodenaufrufen
+.Ablauf einer Detailabfrage
 [plantuml,sequenzdiagramm,svg]
 ----
 include::sequenzdiagramm.plantuml[]
 ----
 
-Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
-tempor invidunt ut.
+== Geschäftslogik und Datenzugriff
 
-.Router für Schreibzugriffe an der REST-Schnittstelle
-[plantuml,buch-write-router,svg]
+Die Services kapseln Suche, Anlage, Aktualisierung und Löschung. Prisma erzeugt
+die typisierten Datenbankzugriffe. Änderungen an Veranstaltungen aktualisieren
+die Versionsnummer, damit parallele Änderungen erkannt werden.
+
+.Veranstaltungsservice für Lesezugriffe
+[plantuml,VeranstaltungService,svg]
 ----
-include::buch-write-router.plantuml[]
-----
-
-=== Die Geschäftslogik
-
-Donec rutrum congue leo eget malesuada. Donec rutrum congue leo eget malesuada.
-
-."BuchService" von der Geschäftslogik
-[plantuml,BuchService,svg]
-----
-include::BuchService.plantuml[]
+include::VeranstaltungService.plantuml[]
 ----
 
-Pellentesque in ipsum id orci porta dapibus. Donec rutrum congue leo eget
-malesuada.
-
-."BuchWriteService" von der Geschäftslogik
-[plantuml,BuchWriteService,svg]
+.Veranstaltungsservice für Schreibzugriffe
+[plantuml,VeranstaltungWriteService,svg]
 ----
-include::BuchWriteService.plantuml[]
+include::VeranstaltungWriteService.plantuml[]
 ----
 
-=== ER-Diagramm
+== Datenmodell
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+`Titel` und `Veranstaltungsdatei` sind jeweils optional und einer Veranstaltung
+höchstens einmal zugeordnet. Eine Veranstaltung kann mehrere Abbildungen haben.
+Beim Löschen der Veranstaltung werden die abhängigen Datensätze mitgelöscht.
 
 .ER-Diagramm
 [plantuml,ER-Diagramm,svg]
@@ -119,23 +106,11 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 include::ER-Diagramm.plantuml[]
 ----
 
-== Programmierrichtlinien für TypeScript und JavaScript
+== Entwicklungswerkzeuge
 
-Für die Programmierung mit *TypeScript* und *JavaScript* sind folgende
-Styleguides empfehlenswert:
+Das Projekt nutzt TypeScript, pnpm, optional Bun, Hono, Zod, Prisma,
+PostgreSQL, GraphQL Yoga, Keycloak, Vitest, Bruno, Oxlint und Oxfmt. Docker
+Compose startet lokale Dienste. Grafana k6 unterstützt Lasttests. Die
+Dokumentation wird mit Asciidoctor und PlantUML erzeugt.
 
-[horizontal]
-_E-Book zu TypeScript_:: https://github.com/gibbok/typescript-book
-_Google_:: https://google.github.io/styleguide/tsguide.html
-_Airbnb_:: https://github.com/airbnb/javascript
-_Shopify_:: https://github.com/Shopify/javascript
-_React bei Airbnb_:: https://github.com/airbnb/javascript/tree/master/react
-_Angular_:: https://angular.io/docs/ts/latest/guide/style-guide.html
-_Microsoft_:: https://github.com/Microsoft/TypeScript/wiki/Coding-guidelines
-
-Von IBM und Red Hat gibt es bei GitHub _Node.js Reference Architecture_
-https://github.com/nodeshift/nodejs-reference-architecture, wo alle möglichen
-Aspekte bei der Softwareentwicklung mit Node berücksichtigt sind und
-entsprechende Empfehlungen bzw. Best Practices beschrieben sind.
-Diese Dokumentation muss man einfach gelesen haben. Ebenfalls empfehlenswert
-ist https://github.com/goldbergyoni/nodebestpractices.
+Die Entwicklungs- und Startschritte stehen in link:../../ReadMe.md[ReadMe.md].

@@ -23,12 +23,12 @@ package generated.prisma {
   class Prisma
   note left: + bedeutet innere Klasse
 
-  class BuchCreateInput
-  class BuchGetPayload<T>
-  class BuchUpdateInput
-  Prisma +-- BuchCreateInput
-  Prisma +-- BuchGetPayload
-  Prisma +-- BuchUpdateInput
+  class VeranstaltungCreateInput
+  class VeranstaltungGetPayload<T>
+  class VeranstaltungUpdateInput
+  Prisma +-- VeranstaltungCreateInput
+  Prisma +-- VeranstaltungGetPayload
+  Prisma +-- VeranstaltungUpdateInput
 }
 
 package mail {
@@ -41,38 +41,38 @@ package config {
 }
 Prisma .up[hidden].> prismaClient
 
-package buch {
+package veranstaltung {
   package service #DDDDDD {
     exception NotFoundError
 
-    class BuchService
-    exception IsbnExistsError
+    class VeranstaltungService
+    exception VeranstaltungsnummerExistsError
     exception VersionInvalidError
     exception VersionOutdatedError
 
-    class BuchWriteService << control >> {
-      + async create(buch: Prisma.BuchCreateInput): Promise<number>
-      + async update(id: number, buch: Prisma.BuchUpdateInput, version: string): Promise<number>
+    class VeranstaltungWriteService << control >> {
+      + async create(veranstaltung: Prisma.VeranstaltungCreateInput): Promise<number>
+      + async update(id: number, veranstaltung: Prisma.VeranstaltungUpdateInput, version: string): Promise<number>
       + async delete(id: number): Promise<boolean>
     }
 
-    BuchWriteService .right.> prismaClient
-    BuchWriteService .right.> sendmail
-    BuchWriteService o--> "1" BuchService: readService
+    VeranstaltungWriteService .right.> prismaClient
+    VeranstaltungWriteService .right.> sendmail
+    VeranstaltungWriteService o--> "1" VeranstaltungService: readService
 
-    BuchWriteService .right.> Promise
+    VeranstaltungWriteService .right.> Promise
 
-    BuchWriteService .down.> BuchCreateInput
-    BuchWriteService .down.> BuchGetPayload
-    BuchWriteService .down.> BuchUpdateInput
+    VeranstaltungWriteService .down.> VeranstaltungCreateInput
+    VeranstaltungWriteService .down.> VeranstaltungGetPayload
+    VeranstaltungWriteService .down.> VeranstaltungUpdateInput
 
-    BuchWriteService .up.> NotFoundError
-    BuchWriteService .up.> IsbnExistsError
-    BuchWriteService .up.> VersionInvalidError
-    BuchWriteService .up.> VersionOutdatedError
+    VeranstaltungWriteService .up.> NotFoundError
+    VeranstaltungWriteService .up.> VeranstaltungsnummerExistsError
+    VeranstaltungWriteService .up.> VersionInvalidError
+    VeranstaltungWriteService .up.> VersionOutdatedError
 
     NotFoundError .up[hidden].> Promise
-    BuchService .down[hidden].> Prisma
+    VeranstaltungService .down[hidden].> Prisma
   }
 }
 

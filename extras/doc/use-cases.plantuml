@@ -19,17 +19,17 @@
 
 actor Gast
 actor Admin
-actor Kunde
+actor User
 
-rectangle buch {
-    Gast --> (Buch suchen)
-    Admin --> (Buch suchen)
-    Admin --> (Buch anlegen)
-    Admin --> (Buch ändern)
-    Admin --> (Buch löschen)
-    Kunde --> (Buch suchen)
-    Kunde --> (Buch anlegen)
-    Kunde --> (Buch ändern)
+rectangle Campus Events {
+    Gast --> (Veranstaltungen suchen)
+    Admin --> (Veranstaltungen suchen)
+    Admin --> (Veranstaltung anlegen)
+    Admin --> (Veranstaltung bearbeiten)
+    Admin --> (Veranstaltung löschen)
+    User --> (Veranstaltungen suchen)
+    User --> (Veranstaltung anlegen)
+    User --> (Veranstaltung bearbeiten)
 }
 
 footer (c) Jürgen Zimmermann
