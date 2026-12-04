@@ -80,18 +80,18 @@ Berechtigung zum Ändern vom Linux-Owner und von der Linux-Group (s.u.).
 ```
 
 Um die SQL-Skripte sowie Zertifikat und privater Schlüssel für TLS aus dem
-Original-Verzeichnis `init\buch\sql` bzw. `init\buch\tls` in das Named Volume
+Verzeichnis `init\campus-events\sql` bzw. `init\campus-events\tls` in das Named Volume
 `pg_init` kopieren zu können, wurde das lokale Verzeichnis `.\init` in `/tmp/init`
 bereitgestellt. In der _bash_ werden deshalb die SQL-Skripte sowie Zertifikat und
 privater Schlüssel aus dem Verzeichnis `/tmp/init` nach `/init` und deshalb in
-das Named Volume `pg_init` kopiert. Danach wird das Verzeichnis `/tablespace/buch`
+das Named Volume `pg_init` kopiert. Danach wird das Verzeichnis `/tablespace/campus_events`
 angelegt, welches im Named Volume `pg_tablespace` liegt. Jetzt wird bei den Dateien
 der Owner und die Gruppe auf `postgres` gesetzt sowie die Zugriffsrechte auf Oktal
 `400`, d.h. nur der Owner hat Leserechte.
 
 ```shell
     cp -r /tmp/init/* /init
-    mkdir /tablespace/buch
+    mkdir /tablespace/campus_events
     chown -R postgres:postgres /init /tablespace
     chmod 400 /init/*/sql/* /init/*/csv/* /init/tls/*
     ls -lR /init
@@ -138,27 +138,27 @@ wieder entfernt werden.
 ```
 
 In der 2. Shell werden die beiden SQL-Skripte ausgeführt, um zunächst eine neue
-DB `buch` mit dem DB-User `buch`anzulegen. Mit dem 2. Skript wird das Schema
-`buch` mit dem DB-User `buch` als _Owner_ angelegt. Abschließend werden die
+DB `campus_events` mit dem DB-User `campus_events` anzulegen. Mit dem 2. Skript wird das Schema
+`campus_events` mit dem DB-User `campus_events` als _Owner_ angelegt. Abschließend werden die
 Tabellen angelegt und mit Testdaten aus den CSV-Dateien aus dem Verzeichnis
-`/init/buch/csv` im Named Volume `pg_init` gefüllt.
+`/init/campus-events/csv` im Named Volume `pg_init` gefüllt.
 
 ```shell
     docker compose exec postgres bash
-        psql --dbname=postgres --username=postgres --file=/init/buch/sql/create-db.sql
-        psql --dbname=buch --username=buch --file=/init/buch/sql/create-schema.sql
+        psql --dbname=postgres --username=postgres --file=/init/campus-events/sql/create-db.sql
+        psql --dbname=campus_events --username=campus_events --file=/init/campus-events/sql/create-schema.sql
 
-        psql --dbname=buch --username=buch --file=/init/buch/sql/create-table.sql
-        psql --dbname=buch --username=postgres --file=/init/buch/sql/copy-csv.sql
+        psql --dbname=campus_events --username=campus_events --file=/init/campus-events/sql/create-table.sql
+        psql --dbname=campus_events --username=postgres --file=/init/campus-events/sql/copy-csv.sql
         exit
     docker compose down
 ```
 
 Die SQL-Skripte `copy-csv.sql` und `create-table.sql` im Verzeichnis
-`extras\compose\postgres\sql` sind Kopien der Original-Skripte aus dem Verzeichnis
-`src\config\resources\postgresql`, wo sie später für den _Nest_-basierten
-Appserver benötigt werden, d.h. eventuelle Änderungen müssen im Verzeichnis
-`src\config\resources\postgresql` vorgenommen werden. Durch die Kopien kann aber
+`extras\compose\postgres\sql` sind Kopien der Skripte aus dem Verzeichnis
+`src\config\postgresql`, das von der Campus Events API beim lokalen Neuladen
+der Entwicklungsdaten verwendet wird. Änderungen an diesen Skripten müssen unter
+`src\config\postgresql` vorgenommen werden. Durch die Kopien kann
 die Datenbank nach der Installation über das Named Volume mit Testdaten gefüllt
 werden kann.
 
@@ -258,7 +258,7 @@ Für VS Code gibt übrigens auch folgende Erweiterungen:
 
 ### Konfiguration
 
-Mit der Erweiterung _PostgreSQL_ für VS Code kann man die Datenbank `buch` und
+Mit der Erweiterung _PostgreSQL_ für VS Code kann man die Datenbank `campus_events` und
 deren Daten verwalten. Man klickt man auf _+ Verbindung hinzufügen_
 und gibt beim Karteireiter _Parameter_ folgende Werte ein:
 
@@ -280,9 +280,9 @@ gibt folgende Werte ein:
 Jetzt den modalen Dialog schließen, d.h. rechts oben auf _X_ klicken, und danach
 den Button _Verbindung testen_ anklicken. Wenn dann im Button ein Haken erscheint,
 kann man den anderen Button _Save & Connect_ anklicken, um die Verbindung zu speichern.
-Im Untermenü _Databases_ von der Verbindung sieht man dann z.B. die Datenbank `buch`
-mit dem gleichnamigen Schema `buch` und die Datenbank `postgres`.
-Ebenso kann man man unter _Roles_ den DB-User `buch` und den Superuser `postgres`
+Im Untermenü _Databases_ von der Verbindung sieht man dann z.B. die Datenbank `campus_events`
+mit dem gleichnamigen Schema `campus_events` und die Datenbank `postgres`.
+Ebenso kann man man unter _Roles_ den DB-User `campus_events` und den Superuser `postgres`
 sehen sowie bei _Tablespaces_ den Default-Tablespace `pg_default` und den
 eigenen Tablespace.
 
@@ -298,10 +298,10 @@ Danach im Chat-Fenster Fragen stellen und ggf. nachhaken, z.B.:
 
 - Wie kann ich Bücher mit einem "a" im Titel selektieren?
 - Ich möchte die Daten der Bücher und nicht den Untertitel.
-- Jetzt fehlt aber der Buchtitel.
+- Jetzt fehlt aber der Veranstaltungstitel.
 - Wie kann ich diese Daten als CSV exportieren?
 
 **BEACHTE**:
 
-- _Bücher_ mit deutschem Umlaut als Plural der DB-Tabelle `buch`.
+- _Veranstaltungen_ mit der DB-Tabelle `veranstaltung`.
 - Es wird auch erkannt, dass `ILIKE` anstelle von `=` benutzt werden soll.
