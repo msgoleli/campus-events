@@ -33,7 +33,7 @@
     "pnpm"
   ],
   "license": "GPL-3.0",
-  "author": "Juergen Zimmermann <Juergen.Zimmermann@h-ka.de> (https://www.h-ka.de)",
+  "author": "Musa <gomu1013@h-ka.de>",
   "type": "module",
   "scripts": {
     "start": "node --env-file=.env dist/src/index.mjs",
