@@ -144,7 +144,7 @@ COPY --from=dependencies --chown=${NODE_UID}: /home/node/node_modules ./node_mod
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=1 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/health/readiness/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/health/readiness').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
 # Anzeige bei "docker inspect ..."
 # https://specs.opencontainers.org/image-spec/annotations
