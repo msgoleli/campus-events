@@ -18,7 +18,7 @@
  * @packageDocumentation
  */
 
-import { type Veranstaltungsart } from '../../generated/prisma/enums.ts';
+import { type Veranstaltungsart } from '../../config/postgresql/schema.mts';
 
 // Typdefinition für `find`
 export type Suchparameter = {
