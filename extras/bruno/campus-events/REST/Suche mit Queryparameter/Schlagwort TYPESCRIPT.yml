@@ -1,5 +1,5 @@
 info:
-  name: Schlagwort TYPESCRIPT
+  name: Schlagwort TECHNIK
   type: http
   seq: 10
 
@@ -19,12 +19,12 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test('Body: Schlagwort TYPESCRIPT und ID', () => {
+        test('Body: Schlagwort TECHNIK und ID', () => {
           res.getBody()
             .content
             .forEach(veranstaltung => {
               const { schlagwoerter, id } = veranstaltung;
-              expect(schlagwoerter).to.be.an('array').that.includes('TYPESCRIPT');
+              expect(schlagwoerter).to.be.an('array').that.includes('TECHNIK');
               expect(id).to.be.above(0);
             });
         });

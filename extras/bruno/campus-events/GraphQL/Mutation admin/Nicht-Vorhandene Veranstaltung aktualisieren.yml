@@ -16,14 +16,14 @@ graphql:
           input: {
             id: "999999",
             version: 0,
-            veranstaltungsnummer: "CAMP-2026-001",
+            veranstaltungsnummer: "CAMP-2026-040",
             bewertung: 5,
             art: KARRIERE,
             eintrittspreis: 99.99,
             rabatt: 0.099,
             anmeldungOffen: false,
-            datum: "2025-02-01T00:00:00Z",
-            schlagwoerter: ["JAVASCRIPT", "TYPESCRIPT"],
+            datum: "2027-02-01T00:00:00Z",
+            schlagwoerter: ["CAMPUS", "TECHNIK"],
             homepage: "https://nicht.vorhanden.de/"
           }
         ) {

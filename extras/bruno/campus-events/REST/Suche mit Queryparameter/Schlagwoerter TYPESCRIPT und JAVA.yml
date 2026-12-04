@@ -1,5 +1,5 @@
 info:
-  name: Schlagwoerter TYPESCRIPT und JAVA
+  name: Schlagwoerter TECHNIK und KULTUR
   type: http
   seq: 11
 
@@ -22,12 +22,12 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test('Body: Schlagwoerter TYPESCRIPT und JAVA sowie ID', () => {
+        test('Body: Schlagwoerter TECHNIK und KULTUR sowie ID', () => {
           res.getBody()
             .content
             .forEach(veranstaltung => {
               const { schlagwoerter, id } = veranstaltung;
-              expect(schlagwoerter).to.be.an('array').that.includes.members(['TYPESCRIPT', 'JAVA']);
+              expect(schlagwoerter).to.be.an('array').that.includes.members(['TECHNIK', 'KULTUR']);
               expect(id).to.be.above(0);
             });
         });

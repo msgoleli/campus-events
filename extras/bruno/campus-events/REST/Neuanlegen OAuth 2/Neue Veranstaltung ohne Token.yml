@@ -22,7 +22,7 @@ http:
         "anmeldungOffen": true,
         "datum": "2025-01-31T00:00:00Z",
         "homepage": "https://post.rest",
-        "schlagwoerter": ["JAVASCRIPT", "TYPESCRIPT"],
+        "schlagwoerter": ["CAMPUS", "TECHNIK"],
         "titel": {
           "titel": "Titelpost",
           "untertitel": "untertitelpost"

@@ -22,7 +22,7 @@ graphql:
             anmeldungOffen: true,
             datum: "2025-01-31T00:00:00Z",
             homepage: "https://create.mutation",
-            schlagwoerter: ["JAVASCRIPT", "TYPESCRIPT"],
+            schlagwoerter: ["CAMPUS", "TECHNIK"],
             titel: {
               titel: "Titelcreatemutation",
               untertitel: "untertitelcreatemutation"

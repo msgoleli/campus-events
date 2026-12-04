@@ -1,5 +1,5 @@
 info:
-  name: Schlagwort JAVASCRIPT
+  name: Schlagwort CAMPUS
   type: http
   seq: 9
 
@@ -19,12 +19,12 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test('Body: Schlagwort JAVASCRIPT und ID', () => {
+        test('Body: Schlagwort CAMPUS und ID', () => {
           res.getBody()
             .content
             .forEach(veranstaltung => {
                 const { schlagwoerter, id } = veranstaltung;
-                expect(schlagwoerter).to.be.an('array').that.includes('JAVASCRIPT');
+                expect(schlagwoerter).to.be.an('array').that.includes('CAMPUS');
                 expect(id).to.be.above(0);
             });
         });

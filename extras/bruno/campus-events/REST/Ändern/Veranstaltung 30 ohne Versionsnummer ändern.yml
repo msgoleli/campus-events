@@ -18,7 +18,7 @@ http:
     type: json
     data: |-
       {
-        "veranstaltungsnummer": "CAMP-2026-001",
+        "veranstaltungsnummer": "CAMP-2026-030",
         "bewertung": 5,
         "art": "KARRIERE",
         "eintrittspreis": 3333,
@@ -26,7 +26,7 @@ http:
         "anmeldungOffen": true,
         "datum": "2025-03-03T00:00:00Z",
         "homepage": "https://put.rest",
-        "schlagwoerter": ["JAVASCRIPT"]
+        "schlagwoerter": ["CAMPUS"]
       }
   auth: inherit
 

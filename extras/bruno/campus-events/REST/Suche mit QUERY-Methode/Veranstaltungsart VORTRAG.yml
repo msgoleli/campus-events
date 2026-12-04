@@ -21,7 +21,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test('Body: Schlagwort TYPESCRIPT und ID', () => {
+        test('Body: Schlagwort TECHNIK und ID', () => {
           res.getBody()
             .content
             .forEach(veranstaltung => {

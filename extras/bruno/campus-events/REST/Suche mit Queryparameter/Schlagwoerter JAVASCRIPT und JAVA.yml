@@ -1,5 +1,5 @@
 info:
-  name: Schlagwoerter JAVASCRIPT und JAVA
+  name: Schlagwoerter CAMPUS und KULTUR
   type: http
   seq: 12
 
@@ -22,12 +22,12 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test('Body: Schlagwoerter JAVASCRIPT und JAVA sowie ID', () => {
+        test('Body: Schlagwoerter CAMPUS und KULTUR sowie ID', () => {
           res.getBody()
             .content
             .forEach(veranstaltung => {
               const { schlagwoerter, id } = veranstaltung;
-              expect(schlagwoerter).to.be.an('array').that.includes.members(['JAVASCRIPT', 'JAVA']);
+              expect(schlagwoerter).to.be.an('array').that.includes.members(['CAMPUS', 'KULTUR']);
               expect(id).to.be.above(0);
             });
         });

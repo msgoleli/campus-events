@@ -16,7 +16,7 @@ graphql:
           input: {
             id: 40,
             version: 1,
-            veranstaltungsnummer: "CAMP-2026-001",
+            veranstaltungsnummer: "CAMP-2026-040",
             bewertung: 5,
             art: KARRIERE,
             eintrittspreis: 444.44,
@@ -24,7 +24,7 @@ graphql:
             anmeldungOffen: false,
             datum: "2025-04-04T00:00:00Z",
             homepage: "https://update.mutation",
-            schlagwoerter: ["JAVASCRIPT", "TYPESCRIPT"]
+            schlagwoerter: ["CAMPUS", "TECHNIK"]
           }
         ) {
             version
