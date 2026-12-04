@@ -1,4 +1,4 @@
-// Copyright (C) 2026 - present Musa Goleli
+// Copyright (C) 2026 - present Musa
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -6,7 +6,7 @@
 // (at your option) any later version.
 
 = Campus Events Projekthandbuch
-Musa Goleli
+Musa
 :doctype: book
 :toc: left
 :sectanchors:
