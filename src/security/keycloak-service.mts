@@ -88,7 +88,6 @@ export const token = async ({ username, password }: TokenData) => {
     });
 
     logger.debug('token: path=%s', accessTokenUrl);
-    logger.debug('token: body=%s', body);
     logger.debug('token: headers=%o', headers);
     let response: Response;
     try {
@@ -112,6 +111,5 @@ export const token = async ({ username, password }: TokenData) => {
 
     const responseBody = await response.json();
     logPayload(responseBody);
-    logger.debug('token: responseBody=%o', responseBody);
     return responseBody;
 };
