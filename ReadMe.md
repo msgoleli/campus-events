@@ -37,6 +37,12 @@ Der HTTPS-Server startet auf Port `3000`. REST liegt unter `/rest`, GraphQL unte
 
 Die API-Anfragen liegen in `extras/bruno/campus-events`. Als lokale Basisadresse wird `https://localhost:3000` verwendet. Für lokale Entwicklung muss Bruno dem selbstsignierten TLS-Zertifikat vertrauen oder die Zertifikatsprüfung deaktivieren.
 
+## Projektarbeit
+
+Der Projektplan liegt unter [docs/projektplan.md](docs/projektplan.md). Die Zeiterfassung ist in [outputs/campus-events-uni/Zeiterfassung.xlsx](outputs/campus-events-uni/Zeiterfassung.xlsx).
+
+GitHub Actions führt bei Pushes auf `main` und bei Pull Requests Oxfmt, Oxlint, TypeScript und die Unit-Tests aus. Die Vitest-Integrationstests verwenden die Fetch API. Für sie müssen API, PostgreSQL und Keycloak lokal laufen; `pnpm test` startet sie zusammen mit den Unit-Tests.
+
 ## Projektstruktur
 
 ```text
