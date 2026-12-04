@@ -57,7 +57,7 @@
     "dependency-check": "node scripts/dependency-check.mts",
     "hello": "node --watch src/index-hello.mts",
     "hello:bun": "bun --watch src/index-hello.mts",
-    "k6": "k6 run test\\lasttest\\script.ts",
+    "k6": "k6 run test/lasttest/script.ts",
     "leasot": "leasot --exit-nicely src/**/*.mts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
