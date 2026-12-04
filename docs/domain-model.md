@@ -20,7 +20,7 @@ erDiagram
     VERANSTALTUNG ||--o| VERANSTALTUNGSDATEI : enthaelt
 ```
 
-Das Modell verwendet dieselben vier Entitäten und Beziehungstypen wie die Projektvorlage: eine optionale 1:1-Beziehung zum Titel, eine 1:n-Beziehung zu Bildern und eine optionale 1:1-Beziehung zu einer Datei.
+Der Titel ist optional und gehört höchstens zu einer Veranstaltung. Eine Veranstaltung kann mehrere Abbildungen und höchstens eine Veranstaltungsdatei besitzen. Titel, Abbildungen und Datei werden beim Löschen ihrer Veranstaltung mitgelöscht.
 
 ## Geschäftsregeln
 
