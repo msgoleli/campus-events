@@ -59,6 +59,7 @@ if (clients.length === 0) {
         protocol: 'openid-connect',
         publicClient: false,
         clientAuthenticatorType: 'client-secret',
+        secret: clientSecret,
         standardFlowEnabled: false,
         directAccessGrantsEnabled: true,
         serviceAccountsEnabled: false,
@@ -72,14 +73,10 @@ await api(`/admin/realms/${realmName}/clients/${clientUuid}`, 'PUT', {
     ...(await api(`/admin/realms/${realmName}/clients/${clientUuid}`)),
     clientId,
     publicClient: false,
+    secret: clientSecret,
     directAccessGrantsEnabled: true,
     fullScopeAllowed: true,
 });
-await api(`/admin/realms/${realmName}/clients/${clientUuid}/client-secret`, 'POST', {
-    type: 'secret',
-    value: clientSecret,
-});
-
 const roleByName = new Map<string, { id: string; name: string; composite: boolean; clientRole: boolean; containerId: string }>();
 for (const name of ['admin', 'user']) {
     let role = await api(`/admin/realms/${realmName}/clients/${clientUuid}/roles/${name}`).catch(() => undefined) as
@@ -105,6 +102,9 @@ for (const account of [
     if (!user) {
         await api(`/admin/realms/${realmName}/users`, 'POST', {
             username: account.username,
+            firstName: account.username === 'admin' ? 'Campus' : 'Event',
+            lastName: account.username === 'admin' ? 'Admin' : 'User',
+            email: `${account.username}@campus.example.edu`,
             enabled: true,
             emailVerified: true,
             credentials: [{ type: 'password', value: account.password, temporary: false }],
@@ -112,6 +112,15 @@ for (const account of [
         const created = (await api(`/admin/realms/${realmName}/users?username=${account.username}&exact=true`)) as typeof users;
         user = created[0];
     } else {
+        await api(`/admin/realms/${realmName}/users/${user.id}`, 'PUT', {
+            ...user,
+            firstName: account.username === 'admin' ? 'Campus' : 'Event',
+            lastName: account.username === 'admin' ? 'Admin' : 'User',
+            email: `${account.username}@campus.example.edu`,
+            enabled: true,
+            emailVerified: true,
+            requiredActions: [],
+        });
         await api(`/admin/realms/${realmName}/users/${user.id}/reset-password`, 'PUT', {
             type: 'password',
             value: account.password,
