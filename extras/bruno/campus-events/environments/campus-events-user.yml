@@ -1,0 +1,18 @@
+name: campus-events-user
+variables:
+  - name: baseUrl
+    value: "https://localhost:3000"
+  - name: keycloakUrl
+    value: "http://localhost:8880"
+  - name: realm
+    value: "campus-events"
+  - name: clientId
+    value: "campus-events-api-client"
+  - name: username
+    value: "user"
+  - name: clientSecret
+    value: "yPbRUMZTstne8CcqJhqlEuH6IPQNroa3mxErr5lrNvUI5vUMRR5W1LVK2d0PIaKxCAYMX3iifji7ojCt6xBDnY"
+    secret: true
+  - name: password
+    value: "p"
+    secret: true
