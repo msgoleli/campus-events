@@ -1,0 +1,58 @@
+info:
+  name: Suche von Veranstaltungen mit anmeldungOffen=true
+  type: graphql
+  seq: 12
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/graphql-response+json
+  body:
+    query: |-
+      query ($anmeldungOffen: Boolean = true) {
+        buecher(input: {anmeldungOffen: $anmeldungOffen}) {
+          anmeldungOffen
+          titel {
+            titel
+          }
+        }
+      }
+    variables: |-
+      {
+        "anmeldungOffen": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Body mit anmeldungOffen und titel', () => {
+          res.getBody()
+            .data
+            .buecher
+            .forEach(veranstaltung => {
+              const { anmeldungOffen, titel } = veranstaltung;
+              expect(anmeldungOffen).to.be.true;
+              expect(titel.titel).to.be.a('string').that.is.not.empty;
+            });
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: ^application\/graphql-response\+json(; charset=utf-8)?$
+    - expression: res.body.data.buecher
+      operator: isArray
+    - expression: res.body.data.buecher
+      operator: isNotEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

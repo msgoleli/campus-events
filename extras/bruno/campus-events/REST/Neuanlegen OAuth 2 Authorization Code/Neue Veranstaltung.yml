@@ -1,0 +1,54 @@
+info:
+  name: Neue Veranstaltung
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: ""
+      value: ""
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "veranstaltungsnummer": "CAMP-2026-101",
+        "bewertung": 1,
+        "art": "KARRIERE",
+        "eintrittspreis": 99.99,
+        "rabatt": 0.123,
+        "anmeldungOffen": true,
+        "datum": "2027-02-28T00:00:00Z",
+        "homepage": "https://post.rest",
+        "schlagwoerter": ["CAMPUS", "TECHNIK"],
+        "titel": {
+          "titel": "Titelpost",
+          "untertitel": "untertitelpost"
+        },
+        "abbildungen": [{
+          "beschriftung": "Abb. 1",
+          "contentType": "img/png"
+        }]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.headers.location
+      operator: matches
+      value: /rest\/[1-9]\d*$
+    - expression: res.body
+      operator: isString
+    - expression: res.body
+      operator: isEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

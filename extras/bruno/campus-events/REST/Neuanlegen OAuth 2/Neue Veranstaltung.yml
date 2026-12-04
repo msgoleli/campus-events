@@ -1,0 +1,72 @@
+info:
+  name: Neue Veranstaltung
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: ""
+      value: ""
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "veranstaltungsnummer": "CAMP-2026-104",
+        "bewertung": 1,
+        "art": "KARRIERE",
+        "eintrittspreis": 99.99,
+        "rabatt": 0.123,
+        "anmeldungOffen": true,
+        "datum": "2027-02-28T00:00:00Z",
+        "homepage": "https://post.rest",
+        "schlagwoerter": ["CAMPUS", "TECHNIK"],
+        "titel": {
+          "titel": "Titelpost",
+          "untertitel": "untertitelpost"
+        },
+        "abbildungen": [{
+          "beschriftung": "Abb. 1",
+          "contentType": "img/png"
+        }]
+      }
+  auth:
+    type: oauth2
+    flow: resource_owner_password_credentials
+    accessTokenUrl: "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+    credentials:
+      clientId: "{{clientId}}"
+      clientSecret: "{{clientSecret}}"
+      placement: body
+    resourceOwner:
+      username: "{{username}}"
+      password: "{{password}}"
+    tokenConfig:
+      id: credentials
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: true
+      autoRefreshToken: false
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.headers.location
+      operator: matches
+      value: /rest\/[1-9]\d*$
+    - expression: res.body
+      operator: isString
+    - expression: res.body
+      operator: isEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

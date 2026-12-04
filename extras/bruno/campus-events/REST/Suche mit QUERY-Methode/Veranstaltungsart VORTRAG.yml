@@ -1,0 +1,50 @@
+info:
+  name: Veranstaltungsart VORTRAG
+  type: http
+  seq: 11
+
+http:
+  method: QUERY
+  url: "{{restUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "art": "VORTRAG"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Body: Schlagwort TECHNIK und ID', () => {
+          res.getBody()
+            .content
+            .forEach(veranstaltung => {
+                const { art, id } = veranstaltung;
+                expect(art).to.be.equal('VORTRAG');
+                expect(id).to.be.above(0);
+            });
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: ^application\/json(; charset=utf-8)?$
+    - expression: res.body.content
+      operator: isArray
+    - expression: res.body.content
+      operator: isNotEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -11,7 +11,7 @@ variables:
   - name: username
     value: "user"
   - name: clientSecret
-    value: "yPbRUMZTstne8CcqJhqlEuH6IPQNroa3mxErr5lrNvUI5vUMRR5W1LVK2d0PIaKxCAYMX3iifji7ojCt6xBDnY"
+    value: ""
     secret: true
   - name: password
     value: "p"

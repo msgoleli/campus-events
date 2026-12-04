@@ -1,0 +1,52 @@
+info:
+  name: Neue Veranstaltung mit bereits existierender Veranstaltungsnummer
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: ""
+      value: ""
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "veranstaltungsnummer": "CAMP-2026-001",
+        "bewertung": 1,
+        "art": "KARRIERE",
+        "eintrittspreis": 99.9,
+        "rabatt": 0.1,
+        "anmeldungOffen": true,
+        "datum": "2025-01-31T00:00:00Z",
+        "homepage": "https://post.veranstaltungsnummer",
+        "schlagwoerter": ["CAMPUS", "TECHNIK"],
+        "titel": {
+          "titel": "Titelpostveranstaltungsnummer",
+          "untertitel": "Untertitelpostveranstaltungsnummer"
+        }
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
+    - expression: res.headers['content-type']
+      operator: eq
+      value: application/problem+json
+    - expression: res.body.statusCode
+      operator: eq
+      value: "422"
+    - expression: res.body.detail
+      operator: contains
+      value: Veranstaltungsnummer
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

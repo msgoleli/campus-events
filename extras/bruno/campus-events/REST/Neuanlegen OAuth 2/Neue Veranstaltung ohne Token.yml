@@ -1,0 +1,49 @@
+info:
+  name: Neue Veranstaltung ohne Token
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: ""
+      value: ""
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "veranstaltungsnummer": "CAMP-2026-109",
+        "bewertung": 1,
+        "art": "KARRIERE",
+        "eintrittspreis": 99.99,
+        "rabatt": 0.123,
+        "anmeldungOffen": true,
+        "datum": "2025-01-31T00:00:00Z",
+        "homepage": "https://post.rest",
+        "schlagwoerter": ["CAMPUS", "TECHNIK"],
+        "titel": {
+          "titel": "Titelpost",
+          "untertitel": "untertitelpost"
+        },
+        "abbildungen": [{
+          "beschriftung": "Abb. 1",
+          "contentType": "img/png"
+        }]
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "401"
+    - expression: res.headers['content-type']
+      operator: eq
+      value: application/problem+json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
