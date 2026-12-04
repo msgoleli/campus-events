@@ -1,33 +1,47 @@
-# Campus Events
+# Campus Events API
 
-Campus Events ist eine REST- und GraphQL-API für einen Veranstaltungskatalog an einer Hochschule. Das Projekt übernimmt Aufbau und Technik der vorhandenen Hono-Anwendung und ändert deren Fachthema.
+Campus Events ist ein Veranstaltungskatalog für Hochschulen. Die API stellt öffentliche Veranstaltungsdaten bereit und ermöglicht berechtigten Nutzerinnen und Nutzern, Einträge zu pflegen.
 
-## Fachlicher Umfang
+## Funktionen
 
-Veranstaltungen haben einen eindeutigen Code, eine Kategorie, eine Bewertung, Eintrittspreis und Rabatt sowie Datum, Homepage und Stichwörter. Titel, Bilder und eine Programmdatei werden als eigene verbundene Entitäten gespeichert.
+- Veranstaltungen nach Code, Titel, Kategorie, Bewertung, Datum und Stichworten suchen
+- Veranstaltungen erstellen, aktualisieren und löschen
+- Titel, mehrere Abbildungen und eine optionale Veranstaltungsdatei verwalten
+- REST und GraphQL verwenden
+- Schreibzugriffe mit Keycloak-Rollen schützen
 
-Das Modell und die Kardinalitäten stehen in [docs/domain-model.md](docs/domain-model.md).
+## Fachliches Modell
 
-## Technologie
+Das Modell besteht aus vier Entitäten: `Veranstaltung`, `Titel`, `Abbildung` und `Veranstaltungsdatei`. Eine Veranstaltung hat optional einen Titel und eine Programmdatei und kann mehrere Abbildungen enthalten. Details stehen in [docs/domain-model.md](docs/domain-model.md).
 
-- TypeScript und Hono für die HTTP-API
-- PostgreSQL und Prisma für die Persistenz
-- REST und GraphQL für Abfragen und Änderungen
-- Keycloak für Anmeldung und rollenbasierte Zugriffe
-- Docker Compose für die lokale Entwicklungsumgebung
+## Lokal starten
 
-## Lokale Entwicklung
-
-Voraussetzung sind Node.js, pnpm und eine erreichbare PostgreSQL-Instanz. Lege eine lokale `.env` mit den Datenbank- und Authentifizierungswerten an; echte Zugangsdaten gehören nicht ins Repository.
+Voraussetzungen: Node.js gemäß `package.json`, pnpm, Docker und Docker Compose.
 
 ```sh
 pnpm install
-pnpm prisma7 generate
+pnpm db:generate
+pnpm exec prisma7 migrate deploy
 pnpm dev:ts
 ```
 
-Die API stellt REST-Endpunkte unter `/rest` sowie GraphQL unter `/graphql` bereit. REST-Endpunkte und Beispielanfragen folgen der Struktur der Vorlage.
+Die lokale Datenbank und Keycloak werden über die Compose-Dateien in `extras/compose` betrieben. Die Einrichtung der Datenbank, Beispieldaten und Testrollen wird im Projekthandbuch beschrieben.
 
-## Herkunft und Lizenz
+Der HTTPS-Server startet auf Port `3000`. REST liegt unter `/rest`, GraphQL unter `/graphql`; `/health/readiness` prüft die Datenbankverbindung.
 
-Das Repository entwickelt eine Hono/Prisma-Lehrprojektbasis fachlich weiter. Die ursprüngliche Lizenz und Urheberhinweise bleiben erhalten; Änderungen an der Vorlage sind in der Git-Historie nachvollziehbar.
+## Bruno
+
+Die API-Anfragen liegen in `extras/bruno/campus-events`. Als lokale Basisadresse wird `https://localhost:3000` verwendet. Für lokale Entwicklung muss Bruno dem selbstsignierten TLS-Zertifikat vertrauen oder die Zertifikatsprüfung deaktivieren.
+
+## Projektstruktur
+
+```text
+src/
+  veranstaltung/
+    service/   Fachlogik und Datenzugriff
+    router/    REST-Endpunkte und Validierung
+    graphql/   GraphQL-Schema und Resolver
+  security/    Tokenprüfung und Rollen
+prisma/        Datenmodell und Migrationen
+extras/        Compose-Konfiguration, Bruno und Projektdokumentation
+```
