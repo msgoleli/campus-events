@@ -52,6 +52,7 @@
     "db:generate": "prisma7 generate",
     "db:migrate": "prisma7 migrate dev",
     "db:seed": "node --env-file=.env src/config/dev/db-seed.mts",
+    "auth:provision": "node --env-file=.env scripts/provision-keycloak.mts",
     "generate-load": "node scripts/generate-load.mts",
     "hello": "node --watch src/index-hello.mts",
     "hello:bun": "bun --watch src/index-hello.mts",
