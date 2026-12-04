@@ -1,0 +1,83 @@
+' Copyright (C) 2019 - present Juergen Zimmermann, Hochschule Karlsruhe
+'
+' This program is free software: you can redistribute it and/or modify
+' it under the terms of the GNU General Public License as published by
+' the Free Software Foundation, either version 3 of the License, or
+' (at your option) any later version.
+'
+' This program is distributed in the hope that it will be useful,
+' but WITHOUT ANY WARRANTY; without even the implied warranty of
+' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+' GNU General Public License for more details.
+'
+' You should have received a copy of the GNU General Public License
+' along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+' Preview durch <Alt>d
+
+@startuml Anwendungskern
+
+interface Promise<T>
+
+package DrizzleSchema {
+  class Drizzle
+  note left: + bedeutet innere Klasse
+
+  class VeranstaltungNeuType
+  class VeranstaltungDTO<T>
+  class VeranstaltungUpdateType
+  Drizzle +-- VeranstaltungNeuType
+  Drizzle +-- VeranstaltungDTO
+  Drizzle +-- VeranstaltungUpdateType
+}
+
+package mail {
+  object sendmail <<function>>
+}
+Drizzle .up[hidden].> sendmail
+
+package config {
+    object db <<singleton>>
+}
+Drizzle .up[hidden].> db
+
+package veranstaltung {
+  package service #DDDDDD {
+    exception NotFoundError
+
+    class VeranstaltungService
+    exception VeranstaltungsnummerExistsError
+    exception VersionInvalidError
+    exception VersionOutdatedError
+
+    class VeranstaltungWriteService << control >> {
+      + async create(veranstaltung: Drizzle.VeranstaltungNeuType): Promise<number>
+      + async update(id: number, veranstaltung: Drizzle.VeranstaltungUpdateType, version: string): Promise<number>
+      + async delete(id: number): Promise<boolean>
+    }
+
+    VeranstaltungWriteService .right.> db
+    VeranstaltungWriteService .right.> sendmail
+    VeranstaltungWriteService o--> "1" VeranstaltungService: readService
+
+    VeranstaltungWriteService .right.> Promise
+
+    VeranstaltungWriteService .down.> VeranstaltungNeuType
+    VeranstaltungWriteService .down.> VeranstaltungDTO
+    VeranstaltungWriteService .down.> VeranstaltungUpdateType
+
+    VeranstaltungWriteService .up.> NotFoundError
+    VeranstaltungWriteService .up.> VeranstaltungsnummerExistsError
+    VeranstaltungWriteService .up.> VersionInvalidError
+    VeranstaltungWriteService .up.> VersionOutdatedError
+
+    NotFoundError .up[hidden].> Promise
+    VeranstaltungService .down[hidden].> Drizzle
+  }
+}
+
+hide empty members
+
+footer (c) Jürgen Zimmermann
+
+@enduml

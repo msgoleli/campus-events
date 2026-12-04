@@ -1,87 +1,26 @@
-# Empfohlene Vorgehensweise für das Lernen von pnpm und Hono
+# Vorgehensweise für Campus Events
 
-> Copyright (C) 2026 - present Juergen Zimmermann, Hochschule Karlsruhe
->
-> This program is free software: you can redistribute it and/or modify
-> it under the terms of the GNU General Public License as published by
-> the Free Software Foundation, either version 3 of the License, or
-> (at your option) any later version.
->
-> This program is distributed in the hope that it will be useful,
-> but WITHOUT ANY WARRANTY; without even the implied warranty of
-> MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-> GNU General Public License for more details.
->
-> You should have received a copy of the GNU General Public License
-> along with this program. If not, see <http://www.gnu.org/licenses/>.
+## Projektarbeit organisieren
 
-## EINDRINGLICHE EMPFEHLUNG
+- Arbeitspakete und offene Punkte im Projektplan unter `docs/projektplan.md` pflegen.
+- Arbeitszeit in `outputs/campus-events-uni/Zeiterfassung.xlsx` dokumentieren.
+- Kleine, fachlich nachvollziehbare Änderungen früh committen.
 
-- Schrittweise vorgehen, um die Komplexität zu reduzieren
-- Iteratives Lernen: bei jedem Schritt die Funktionalität verstehen, bevor man weiter macht
-- Am Projektende ein Code-Review durch z.B._Codex_ und/oder _Copilot_ durchführen lassen
+## Fachmodell und API
 
-## Elementare Infrastruktur und einfacher Server
+- Das Datenmodell mit den vier Entitäten `Veranstaltung`, `Titel`, `Abbildung`
+  und `Veranstaltungsdatei` in `src/db/schema.mts` pflegen.
+- REST-Routen mit Hono und Zod sowie GraphQL mit Yoga implementieren.
+- Datenbankänderungen als Drizzle-Migrationen festhalten.
+- Schreibzugriffe mit Keycloak-Rollen schützen und Bruno-Anfragen pflegen.
 
-- VS Code mit Erweiterungen
-- pnpm installieren
-- GET-Request durch Hono mit "Hello World" als JSON-Datensatz
-- package.json für pnpm mit dependencies, devDependencies und Skript für Serverstart durch Node
-- GET-Request von Webbrowser aufrufen
-- Server mit TLS
-- config mit TOML für HTTP- und HTTPS-Port sowie TLS (später: Logging, DB-Zugriff, Mail, Keycloak)
+## Qualität und Auslieferung
 
-## Codeanalyse, Formatierung und Sicherheit
-
-- oxlint
-- oxfmt
-- SonarQube als Docker Container
-- pnpm outdated
-- pnpm audit
-- OWASP Dependency Check
-
-## Infrastruktur
-
-- Verzeichnisstruktur, Schichtenarchitektur und DDD: Service auslagern, Hello -> Buch, container für manuelle DI mit Singletons
-- Gruppierung und Aufteilung von Router
-- Middleware für Antwortzeit ("response time") und Request
-- Request- und Response-Body komprimieren mit "hono/compress" für GZip
-- Security-Header (ähnlich wie Helmet für Express): z.B. STS, nosniff, ..., CORS
-  - CSP (= Content Security Policy): nur bei HTML notwendig
-  - Schutz vor XSS (= Cross-Site Scripting): nur bei HTML notwendig
-
-## REST-Schnittstelle, DB-Zugriff, Validierung, Bruno und Testen
-
-- Logging mit Pino
-- Router mit Pfad- und Query-Parameter
-- Statuscodes
-- Header: Location, If-Non-Match, SPÄTER: If-Match, ETag
-- OR-Mapping mit Prisma sowie DB-Server durch PostgreSQL mit "Hardened" Image
-  (einschl. Fetch-Join, flexible WHERE-Klauseln, SPÄTER: Transaktionen, Lost Updates)
-- Globale Fehlerbehandlung, z.B. 404, 412, 422, 428
-- Optional: Typedoc mit Markdown-Syntax für API-Dokumentation
-- POST-Request mit DTOs und Validierung durch zod
-- Bruno
-- DB neu laden mit CSV-Dateien
-- Unit-Tests
-- Integrationstests mit Vitest und z.B.fetch oder Axios
-- CI mit z.B. GitHub Actions
-
-## Docker
-
-- Dockerfile mit "Hardened" Image
-- Docker Compose
-
-## Weitere Funktionalitäten
-
-- Mail mit nodemailer
-- Keycloak-Integration durch jose
-- Rollen durch Middleware
-- PUT einschl. Vermeidung von "Lost Updates" sowie bedingte GET-Requests
-- DELETE
-- Health
-- GraphQL durch Yoga (basiert auf graphql)
-- File Upload und Download
-- Lasttests mit k6
-- AsciiDoc und PlantUML für Dokumentation
-- Monitoring mit Prometheus und Grafana
+- Oxfmt und Oxlint vor dem Commit ausführen.
+- TypeScript prüfen und Vitest-Unit- sowie Fetch-API-Integrationstests für
+  Änderungen ausführen.
+- Das Docker-Image mit Docker Compose starten und die API mit Bruno prüfen.
+- GitHub Actions führt Format-, Lint-, TypeScript- und Unit-Test-Prüfungen aus.
+- Lasttests mit Grafana k6, Logging mit Pino und Abhängigkeitsprüfungen mit
+  OWASP Dependency-Check ergänzen.
+- Handbuch und PlantUML-Diagramme in `extras/doc/` aktuell halten.

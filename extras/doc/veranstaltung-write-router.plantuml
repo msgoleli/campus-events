@@ -26,20 +26,20 @@ package hono.context {
   Context .down[hidden].> JSONRespondReturn
 }
 
-package generated.prisma {
-  class Prisma
+package DrizzleSchema {
+  class Drizzle
   note left: + bedeutet innere Klasse
 
-  class BuchCreateInput
-  class BuchUpdateInput
-  Prisma +-- BuchCreateInput
-  Prisma +-- BuchUpdateInput
+  class VeranstaltungNeuType
+  class VeranstaltungUpdateType
+  Drizzle +-- VeranstaltungNeuType
+  Drizzle +-- VeranstaltungUpdateType
 
 }
 
-package buch {
+package veranstaltung {
   package service {
-    class BuchWriteService << control >>
+    class VeranstaltungWriteService << control >>
   }
 
   package router #DDDDDD {
@@ -50,26 +50,26 @@ package buch {
     post .down[hidden].> put
     put .down[hidden].> delete
 
-    post .right[hidden].> BuchWriteService
-    delete .right[hidden].> BuchWriteService
-    delete .down[hidden].> Prisma
+    post .right[hidden].> VeranstaltungWriteService
+    delete .right[hidden].> VeranstaltungWriteService
+    delete .down[hidden].> Drizzle
 
     post .up.> Promise
     post .right.> Context
     post .right.> JSONRespondReturn
-    post .right.> BuchWriteService
-    post .down.> BuchCreateInput
+    post .right.> VeranstaltungWriteService
+    post .down.> VeranstaltungNeuType
 
     put .up.> Promise
     put .right.> Context
     put .right.> JSONRespondReturn
-    put .right.> BuchWriteService
-    put .down.> BuchUpdateInput
+    put .right.> VeranstaltungWriteService
+    put .down.> VeranstaltungUpdateType
 
     delete .up.> Promise
     delete .right.> Context
     delete .right.> JSONRespondReturn
-    delete .right.> BuchWriteService
+    delete .right.> VeranstaltungWriteService
   }
 }
 

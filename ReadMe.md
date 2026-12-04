@@ -25,53 +25,51 @@ Programmdatei; zu einer Veranstaltung können mehrere Abbildungen gehören.
 
 ## Lokal starten
 
-Voraussetzungen: Node.js gemäß `package.json`, pnpm und Docker Compose.
+Voraussetzungen: Docker Compose, Node.js gemäß `package.json` und pnpm.
 
-1. Konfiguration anlegen: `cp .env.example .env` und die markierten Werte
-   eintragen.
-2. PostgreSQL und Keycloak starten:
+1. `.env` anlegen und für Keycloak ein Client-Secret generieren:
 
    ```sh
-   docker compose -f extras/compose/postgres/compose.yml up -d
-   docker compose -f extras/compose/keycloak/compose.yml up -d
+   test -f .env || cp .env.example .env
+   openssl rand -hex 43
    ```
 
-   Für die lokale Keycloak-Instanz müssen `CLIENT_SECRET` (genau 86 Zeichen),
-   `KEYCLOAK_ADMIN_PASSWORD` sowie die Passwörter für die lokalen Konten `admin`
-   und `user` in `.env` gesetzt sein. Ein Client-Secret lässt sich z.B. mit
-   `openssl rand -hex 43` erzeugen.
+   Den erzeugten Wert als `CLIENT_SECRET` in `.env` und in der aktiven Bruno-
+   Umgebung eintragen. Das Secret hat 86 Zeichen.
+
+2. PostgreSQL und Keycloak starten und die Rollen/Konten einrichten:
 
    ```sh
+   docker compose -f extras/compose/campus-events/compose.yml up -d postgres keycloak
+   pnpm install
    pnpm auth:provision
    ```
 
-3. Abhängigkeiten installieren und die Datenbankmigrationen ausführen:
-
-   ```sh
-   pnpm install
-   pnpm db:migrate
-   ```
-
-4. Den API-Server starten:
+3. API auf dem Host starten:
 
    ```sh
    pnpm dev:ts
    ```
 
-In der lokalen Entwicklung werden beim Serverstart die Beispieldaten geladen,
-sofern `populate = true` in `src/config/config.toml` gesetzt ist.
+   Der Entwicklungsserver nutzt HTTP unter `http://localhost:3001`. Beim Start
+   werden die vier Tabellen mit Beispieldaten neu befüllt. Für einen reinen
+   Containerstart stattdessen `docker compose -f extras/compose/campus-events/compose.yml up --build -d` ausführen.
+
+Die Compose-PostgreSQL-Datenbank startet lokal ohne TLS; in `src/config/config.toml`
+ist `populate = true` für die Beispieldaten gesetzt. Die Drizzle-Migrationen für
+den regulären Schemaeinsatz lassen sich mit `pnpm db:migrate` anwenden.
 
 ## API und Bruno
 
-- REST: `https://localhost:3000/rest`
-- GraphQL: `https://localhost:3000/graphql`
-- Bereitschaft: `https://localhost:3000/health/readiness`
+- REST: `http://localhost:3001/rest`
+- GraphQL: `http://localhost:3001/graphql`
+- Bereitschaft: `http://localhost:3001/health/readiness`
 - Bruno-Sammlung: `extras/bruno/campus-events`
 
 Die lokale Bruno-Umgebung verwendet die Konten `admin` und `user`. Schreibzugriffe
-erfordern ein Keycloak-Access-Token; Veranstaltungen suchen ist öffentlich.
-Für lokale HTTPS-Zertifikate muss Bruno die Zertifikatsprüfung deaktivieren oder
-dem Entwicklungszertifikat vertrauen.
+erfordern ein Keycloak-Access-Token; Veranstaltungen suchen ist öffentlich. Die
+Bruno-Umgebung enthält absichtlich kein Client-Secret: den Wert aus `.env` dort
+als geheime Variable `clientSecret` eintragen.
 
 ## Entwicklung und Qualität
 
