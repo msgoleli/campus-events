@@ -1,20 +1,3 @@
-// Copyright (C) 2026 - present Juergen Zimmermann, Hochschule Karlsruhe
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program. If not, see <http://www.gnu.org/licenses/>.
-
-// https://orm.drizzle.team/docs/column-types
-
 import {
     boolean,
     check,
@@ -29,87 +12,93 @@ import {
     text,
     timestamp,
     unique,
+    varchar,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
-export const buchSchema = pgSchema('buch');
-export const buchart = buchSchema.enum('buchart', ['EPUB', 'HARDCOVER', 'PAPERBACK']);
+export const campusEventsSchema = pgSchema('campus_events');
+export const veranstaltungsart = campusEventsSchema.enum('Veranstaltungsart', ['VORTRAG', 'WORKSHOP', 'KULTUR', 'KARRIERE']);
+export type Veranstaltungsart = (typeof veranstaltungsart.enumValues)[number];
 
-export const buchTable = buchSchema.table(
-    'buch',
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+export const veranstaltungTable = campusEventsSchema.table(
+    'veranstaltung',
     {
-        id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
+        id: integer().primaryKey().generatedByDefaultAsIdentity({ startWith: 1000 }),
         version: integer().default(0).notNull(),
-        isbn: text().notNull(),
-        rating: integer().default(0).notNull(),
-        art: buchart(),
-        preis: numeric({ precision: 8, scale: 2 }).notNull(),
-        rabatt: numeric({ precision: 4, scale: 3 }).notNull(),
-        lieferbar: boolean().default(false).notNull(),
+        veranstaltungsnummer: varchar({ length: 24 }).notNull(),
+        bewertung: integer().notNull(),
+        art: veranstaltungsart(),
+        eintrittspreis: numeric({ precision: 8, scale: 2, mode: 'number' }).notNull(),
+        rabatt: numeric({ precision: 4, scale: 3, mode: 'number' }).default(0).notNull(),
+        anmeldungOffen: boolean('anmeldung_offen').default(false).notNull(),
         datum: date({ mode: 'date' }),
         homepage: text(),
-        schlagwoerter: jsonb(),
-        erzeugt: timestamp().defaultNow().notNull(),
-        aktualisiert: timestamp().defaultNow().notNull(),
+        schlagwoerter: jsonb().$type<string[] | null>(),
+        erzeugt: timestamp({ withTimezone: true, precision: 6 }).defaultNow().notNull(),
+        aktualisiert: timestamp({ withTimezone: true, precision: 6 }).defaultNow().notNull(),
     },
     (table) => [
-        unique('buch_isbn_key').on(table.isbn),
-        check('buch_rating_check', sql`((rating >= 0) AND (rating <= 5))`),
+        unique('veranstaltung_veranstaltungsnummer_key').on(table.veranstaltungsnummer),
+        index('veranstaltung_art_datum_idx').on(table.art, table.datum),
+        check('veranstaltung_bewertung_check', sql`(${table.bewertung} >= 0 AND ${table.bewertung} <= 5)`),
+        check('veranstaltung_eintrittspreis_check', sql`${table.eintrittspreis} >= 0`),
+        check('veranstaltung_rabatt_check', sql`(${table.rabatt} >= 0 AND ${table.rabatt} < 1)`),
     ],
 );
 
-export const abbildungTable = buchSchema.table(
-    'abbildung',
-    {
-        id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
-        beschriftung: text().notNull(),
-        contentType: text('content_type').notNull(),
-        buchId: integer('buch_id').notNull(),
-    },
-    (table) => [
-        foreignKey({
-            columns: [table.buchId],
-            foreignColumns: [buchTable.id],
-            name: 'abbildung_buch_id_fkey',
-        }).onDelete('cascade'),
-        index('abbildung_buch_id_idx').using('btree', table.buchId.asc().nullsLast()),
-    ],
-);
-
-export const buchFileTable = buchSchema.table(
-    'buch_file',
-    {
-        id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
-        data: customType({ dataType: () => 'bytea' })().notNull(),
-        filename: text().notNull(),
-        mimetype: text(),
-        buchId: integer('buch_id').notNull(),
-    },
-    (table) => [
-        foreignKey({
-            columns: [table.buchId],
-            foreignColumns: [buchTable.id],
-            name: 'buch_file_buch_id_fkey',
-        }).onDelete('cascade'),
-        index('buch_file_buch_id_idx').using('btree', table.buchId.asc().nullsLast()),
-        unique('buch_file_buch_id_key').on(table.buchId),
-    ],
-);
-
-export const titelTable = buchSchema.table(
+export const titelTable = campusEventsSchema.table(
     'titel',
     {
-        id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 1000 }),
-        titel: text().notNull(),
-        untertitel: text(),
-        buchId: integer('buch_id').notNull(),
+        id: integer().primaryKey().generatedByDefaultAsIdentity({ startWith: 1000 }),
+        titel: varchar({ length: 120 }).notNull(),
+        untertitel: varchar({ length: 160 }),
+        veranstaltungId: integer('veranstaltung_id').notNull(),
     },
     (table) => [
         foreignKey({
-            columns: [table.buchId],
-            foreignColumns: [buchTable.id],
-            name: 'titel_buch_id_fkey',
+            columns: [table.veranstaltungId],
+            foreignColumns: [veranstaltungTable.id],
+            name: 'titel_veranstaltung_id_fkey',
         }).onDelete('cascade'),
-        unique('titel_buch_id_key').on(table.buchId),
+        unique('titel_veranstaltung_id_key').on(table.veranstaltungId),
+    ],
+);
+
+export const abbildungTable = campusEventsSchema.table(
+    'abbildung',
+    {
+        id: integer().primaryKey().generatedByDefaultAsIdentity({ startWith: 1000 }),
+        beschriftung: varchar({ length: 120 }).notNull(),
+        contentType: varchar('content_type', { length: 100 }).notNull(),
+        veranstaltungId: integer('veranstaltung_id').notNull(),
+    },
+    (table) => [
+        foreignKey({
+            columns: [table.veranstaltungId],
+            foreignColumns: [veranstaltungTable.id],
+            name: 'abbildung_veranstaltung_id_fkey',
+        }).onDelete('cascade'),
+        index('abbildung_veranstaltung_id_idx').on(table.veranstaltungId),
+    ],
+);
+
+export const veranstaltungsdateiTable = campusEventsSchema.table(
+    'veranstaltungsdatei',
+    {
+        id: integer().primaryKey().generatedByDefaultAsIdentity({ startWith: 1000 }),
+        data: bytea().notNull(),
+        filename: varchar({ length: 255 }).notNull(),
+        mimetype: varchar({ length: 100 }),
+        veranstaltungId: integer('veranstaltung_id').notNull(),
+    },
+    (table) => [
+        foreignKey({
+            columns: [table.veranstaltungId],
+            foreignColumns: [veranstaltungTable.id],
+            name: 'veranstaltungsdatei_veranstaltung_id_fkey',
+        }).onDelete('cascade'),
+        unique('veranstaltungsdatei_veranstaltung_id_key').on(table.veranstaltungId),
     ],
 );

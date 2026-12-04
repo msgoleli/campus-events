@@ -30,7 +30,7 @@ export default defineConfig({
     dbCredentials: {
         url: DATABASE_URL,
     },
-    schemaFilter: ['buch'],
+    schemaFilter: ['campus_events'],
     out: './drizzle',
 
     // fuer Drizzle Studio
