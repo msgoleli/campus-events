@@ -14,6 +14,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 [server]
+https = false
 #host = <AUFRUF VON hostname()>
 #port = 3000
 #keyFile = "key.pem"
@@ -22,9 +23,10 @@
 allowHTTP1 = true
 
 [db]
-#user = "buch"
+ssl = false
+#user = "campus_events"
 #admin = "postgres"
-#database = "buch"
+#database = "campus_events"
 password = "p"
 adminPassword = "p"
 host = "localhost"
@@ -40,12 +42,14 @@ poolConnectionTimeoutMillis = 5000
 populate = true
 
 [keycloak]
-#https = true
+https = false
 host = "localhost"
-port = 8843
-#realm = "javascript"
+port = 8880
+# Keycloak liefert Tokens mit der internen Compose-Issuer-URL aus.
+issuerUrl = "http://keycloak:8080/realms/campus-events"
+#realm = "campus-events"
 # siehe Keycloak Menuepunkt "Clients" > Tab "Clients list" > Spalte "Client ID"
-#clientId = "javascript-client"
+#clientId = "campus-events-api-client"
 #clientSecret = <CLIENT_SECRET in .env>
 #audience = ["account"]
 

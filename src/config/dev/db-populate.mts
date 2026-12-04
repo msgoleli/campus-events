@@ -35,6 +35,7 @@ const {
     database,
     adminPassword,
     host,
+    ssl: sslEnabled,
     cert,
     tlsMinVersion,
     tlsMaxVersion,
@@ -44,17 +45,20 @@ const {
 const activated = config.db.populate === true;
 const { nodeEnv } = config.server;
 
+const ssl: PoolConfig['ssl'] = sslEnabled
+    ? {
+          cert: await readFile(new URL(cert, new URL('..', configURL))),
+          minVersion: tlsMinVersion,
+          maxVersion: tlsMaxVersion,
+      }
+    : false;
 const connectionAdmin: PoolConfig = {
     user: admin,
     database,
     password: adminPassword,
     host,
-    ssl: {
-        cert: await readFile(new URL(cert, new URL('..', configURL))),
-        minVersion: tlsMinVersion,
-        maxVersion: tlsMaxVersion,
-    },
-    sslnegotiation: 'direct',
+    ssl,
+    ...(sslEnabled ? { sslnegotiation: 'direct' } : {}),
     max: 5,
     idleTimeoutMillis: poolIdleTimeoutMillis,
     connectionTimeoutMillis: poolConnectionTimeoutMillis,

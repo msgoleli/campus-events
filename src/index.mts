@@ -30,7 +30,7 @@ const config = await getConfig();
 logger.debug('config: %o', config);
 
 // Destructuring
-const { allowHTTP1, certFile, keyFile, nodeEnv, port, runtime } = config.server;
+const { allowHTTP1, certFile, https, keyFile, nodeEnv, port, runtime } = config.server;
 
 if (nodeEnv === 'development' || nodeEnv === 'test') {
     // selbst-signiertes Zertifikat: Umgebungsvariable NODE_TLS_REJECT_UNAUTHORIZED setzen
@@ -54,8 +54,12 @@ await populate();
 // TODO node:quic https://www.jasnell.me/posts/quic-comes-to-node https://github.com/nodejs/node/blob/main/doc/api/quic.md
 
 // public/private keys und Zertifikat fuer TLS
-const key = await readFile(keyFile, { encoding: 'utf8' });
-const cert = await readFile(certFile, { encoding: 'utf8' });
+const tls = https
+    ? {
+          key: await readFile(keyFile, { encoding: 'utf8' }),
+          cert: await readFile(certFile, { encoding: 'utf8' }),
+      }
+    : undefined;
 
 if (runtime === 'Bun') {
     const Bun = await import('bun');
@@ -63,33 +67,33 @@ if (runtime === 'Bun') {
         // Shorthand Property
         fetch,
         port,
-        tls: {
-            key,
-            cert,
-        },
+        ...(tls === undefined ? {} : { tls }),
     });
 } else {
     // Node als Default-Laufzeitumgebung
     const nodeServer = await import('@hono/node-server');
-    nodeServer.serve(
-        {
-            // Shorthand Property
-            fetch,
-            port,
-            createServer: createSecureServer,
-            serverOptions: {
-                key,
-                cert,
-                minVersion: 'TLSv1.3',
-                maxVersion: 'TLSv1.3',
-                // Bruno und Angular HttpClient kann nur HTTP 1.1: https://github.com/usebruno/bruno/issues/1728
-                allowHTTP1,
+    if (tls === undefined) {
+        nodeServer.serve({ fetch, port }, (info) => {
+            logger.info(`Der Server ist mit HTTP und Port ${info.port} gestartet`);
+        });
+    } else {
+        nodeServer.serve(
+            {
+                fetch,
+                port,
+                createServer: createSecureServer,
+                serverOptions: {
+                    ...tls,
+                    minVersion: 'TLSv1.3',
+                    maxVersion: 'TLSv1.3',
+                    allowHTTP1,
+                },
             },
-        },
-        (info) => {
-            logger.info(`Der Server ist mit HTTPS und Port ${info.port} gestartet`);
-        },
-    );
+            (info) => {
+                logger.info(`Der Server ist mit HTTPS und Port ${info.port} gestartet`);
+            },
+        );
+    }
 }
 
 await banner();

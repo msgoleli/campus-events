@@ -25,10 +25,10 @@ const logger = getLogger('security/roles-required');
 type Rolle = 'admin' | 'user';
 
 const config = await getConfig();
-const { audience, clientId, host, https, port, realm } = config.keycloak;
+const { audience, clientId, host, https, issuerUrl, port, realm } = config.keycloak;
 const schema = https ? 'https' : 'http';
-const issuer = `${schema}://${host}:${port}/realms/${realm}`;
-const jwksUri = `${issuer}/protocol/openid-connect/certs`;
+const issuer = issuerUrl ?? `${schema}://${host}:${port}/realms/${realm}`;
+const jwksUri = `${schema}://${host}:${port}/realms/${realm}/protocol/openid-connect/certs`;
 const jwks = createRemoteJWKSet(new URL(jwksUri));
 const algorithms = ['RS256'];
 

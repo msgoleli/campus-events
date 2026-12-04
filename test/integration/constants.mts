@@ -17,9 +17,9 @@ import { getConfig } from '../../src/config/config.mts';
 import { paths } from '../../src/config/paths.mts';
 
 const config = await getConfig();
-const { host, port } = config.server;
+const { host, https, port } = config.server;
 
-export const baseURL = `https://${host}:${port}`;
+export const baseURL = `${https ? 'https' : 'http'}://${host}:${port}`;
 export const restURL = `${baseURL}/rest`;
 export const graphqlURL = `${baseURL}/graphql`;
 

@@ -65,6 +65,7 @@ if (logLevels.includes(logLevelEnv as LogLevel)) {
 const ConfigSchema = z.object({
     server: z.object({
         host: z.string().default(hostname()),
+        https: z.boolean().default(true),
         // oxlint-disable-next-line no-magic-numbers
         port: z.number().int().min(1).max(65535).default(3000),
         keyFile: z.url().default(fileURLToPath(new URL('key.pem', tlsURL))),
@@ -79,8 +80,9 @@ const ConfigSchema = z.object({
     }),
 
     db: z.object({
-        user: z.string().default('buch'),
-        database: z.string().default('buch'),
+        ssl: z.boolean().default(true),
+        user: z.string().default('campus_events'),
+        database: z.string().default('campus_events'),
         password: z
             .string()
             .prefault(() => process.env['DB_PASSWORD'] ?? 'FEHLER: DB_PASSWORD in .env setzen'),
@@ -106,8 +108,8 @@ const ConfigSchema = z.object({
         host: z.string().default('keycloak'),
         // oxlint-disable-next-line no-magic-numbers
         port: z.number().int().min(1).max(65535).default(8443),
-        realm: z.string().default('javascript'),
-        clientId: z.string().default('javascript-client'),
+        realm: z.string().default('campus-events'),
+        clientId: z.string().default('campus-events-api-client'),
         clientSecret: z
             .string()
             .min(lenKeycloakSecret)
@@ -117,6 +119,7 @@ const ConfigSchema = z.object({
                     process.env['CLIENT_SECRET']?.replace(/^CLIENT_SECRET=/u, '') ??
                     'FEHLER: CLIENT_SECRET in .env setzen',
             ),
+        issuerUrl: z.url().optional(),
         audience: z.array(z.string()).default(['account']),
     }),
 

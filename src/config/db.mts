@@ -20,12 +20,11 @@ import { getLogger } from '../logger/logger.mts';
 import { readFile } from 'node:fs/promises';
 
 /**
- * Das Modul besteht aus dem Objekt {@linkcode prismaClient} als DB-Client
- * mit _Prisma_.
+ * Das Modul stellt den typisierten Drizzle-Client für PostgreSQL bereit.
  * @packageDocumentation
  */
 
-const logger = getLogger('config/prisma-client');
+const logger = getLogger('config/db');
 
 const config = await getConfig();
 const {
@@ -33,6 +32,7 @@ const {
     database,
     password,
     host,
+    ssl: sslEnabled,
     cert,
     tlsMinVersion,
     tlsMaxVersion,
@@ -42,17 +42,20 @@ const {
 } = config.db;
 const { nodeEnv } = config.server;
 
+const ssl: PoolConfig['ssl'] = sslEnabled
+    ? {
+          cert: await readFile(new URL(cert, new URL('..', configURL))),
+          minVersion: tlsMinVersion,
+          maxVersion: tlsMaxVersion,
+      }
+    : false;
 const connection: PoolConfig = {
     user,
     database,
     password,
     host,
-    ssl: {
-        cert: await readFile(new URL(cert, new URL('..', configURL))),
-        minVersion: tlsMinVersion,
-        maxVersion: tlsMaxVersion,
-    },
-    sslnegotiation: 'direct',
+    ssl,
+    ...(sslEnabled ? { sslnegotiation: 'direct' } : {}),
     // Connection Pool
     max: poolMax,
     idleTimeoutMillis: poolIdleTimeoutMillis, // Timeout, wie lange eine Verbindung inaktive ist, bevor sie geschlossen wird
