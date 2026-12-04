@@ -88,4 +88,5 @@ coverage
 /src/generated/prisma
 
 # Bruno local credential environments
-/extras/bruno/campus-events/environments/*.local.yml
+/extras/bruno/campus-events/environments/campus-events-admin.yml
+/extras/bruno/campus-events/environments/campus-events-user.yml
