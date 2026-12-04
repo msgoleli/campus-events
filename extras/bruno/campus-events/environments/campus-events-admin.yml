@@ -1,9 +1,9 @@
 name: campus-events-admin
 variables:
   - name: baseUrl
-    value: "https://localhost:3000"
+    value: "http://localhost:3001"
   - name: keycloakUrl
-    value: "http://localhost:8880"
+    value: "http://localhost:8881"
   - name: realm
     value: "campus-events"
   - name: clientId
