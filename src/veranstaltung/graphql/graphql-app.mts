@@ -21,14 +21,14 @@
 // @hono/graphql-server ist eher fuer Demo-Zwecke
 
 import {
-    type VeranstaltungNeuInput,
-    type VeranstaltungUpdateInput,
     type ID,
     type SuchParameterInput,
+    type VeranstaltungNeuInput,
+    type VeranstaltungUpdateInput,
 } from './types.mts';
-import { veranstaltungHandler, veranstaltungenHandler } from './query-handler.mts';
 import { createHandler, deleteHandler, tokenHandler, updateHandler } from './mutation-handler.mts';
 import { createSchema, createYoga } from 'graphql-yoga';
+import { veranstaltungHandler, veranstaltungenHandler } from './query-handler.mts';
 import { Hono } from 'hono';
 import { getLogger } from '../../logger/logger.mts';
 import { rolesRequired } from './roles-required.mts';
@@ -45,7 +45,8 @@ type GraphqlContext = {
 const resolvers = {
     Query: {
         veranstaltung: (_: unknown, { id }: { id: ID }) => veranstaltungHandler(id),
-        veranstaltungen: (_: unknown, { input }: { input?: SuchParameterInput }) => veranstaltungenHandler(input),
+        veranstaltungen: (_: unknown, { input }: { input?: SuchParameterInput }) =>
+            veranstaltungenHandler(input),
     },
     Mutation: {
         create: async (

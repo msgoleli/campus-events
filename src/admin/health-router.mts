@@ -23,5 +23,5 @@ export const router = new Hono();
 
 router.get('/liveness', (c) => c.json({ status: 'up' }));
 
-// TODO "SELECT 1" mit Prisma
+// TODO: Datenbankverbindung mit einer Drizzle-Abfrage prüfen.
 router.get('/readiness', (c) => c.json({ status: 'up' }));

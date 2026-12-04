@@ -19,14 +19,22 @@
  * @packageDocumentation
  */
 
-import { type VeranstaltungNeuType, type VeranstaltungUpdateType } from '../validation/veranstaltung-validation.mts';
 import {
-    VeranstaltungsnummerExistsError,
     NotFoundError,
+    VeranstaltungsnummerExistsError,
     VersionInvalidError,
     VersionOutdatedError,
 } from './errors.mts';
-import { abbildungTable, veranstaltungsdateiTable, veranstaltungTable, titelTable } from '../../db/schema.mts';
+import {
+    type VeranstaltungNeuType,
+    type VeranstaltungUpdateType,
+} from '../validation/veranstaltung-validation.mts';
+import {
+    abbildungTable,
+    titelTable,
+    veranstaltungTable,
+    veranstaltungsdateiTable,
+} from '../../db/schema.mts';
 import { eq, sql } from 'drizzle-orm';
 import { existsById, findVersionById } from './veranstaltung-service.mts';
 import { db } from '../../config/db.mts';
@@ -61,13 +69,23 @@ const veranstaltungNeuToInsert = (veranstaltungNeu: VeranstaltungNeuType): Inser
     const { titel, abbildungen, eintrittspreis, rabatt, ...veranstaltungTmp } = veranstaltungNeu;
     const titelInsert: TitelInsert = titel;
     const abbildungenInsert: AbbildungInsert[] | undefined = abbildungen;
-    const veranstaltungInsert: VeranstaltungInsert = { ...veranstaltungTmp, eintrittspreis, rabatt: rabatt ?? 0 };
+    const veranstaltungInsert: VeranstaltungInsert = {
+        ...veranstaltungTmp,
+        eintrittspreis,
+        rabatt: rabatt ?? 0,
+    };
     return abbildungenInsert === undefined
         ? { veranstaltung: veranstaltungInsert, titel: titelInsert }
-        : { veranstaltung: veranstaltungInsert, titel: titelInsert, abbildungen: abbildungenInsert };
+        : {
+              veranstaltung: veranstaltungInsert,
+              titel: titelInsert,
+              abbildungen: abbildungenInsert,
+          };
 };
 
-const checkUniqueVeranstaltungsnummer = async (veranstaltungsnummer: string): Promise<undefined> => {
+const checkUniqueVeranstaltungsnummer = async (
+    veranstaltungsnummer: string,
+): Promise<undefined> => {
     logger.debug('checkUniqueVeranstaltungsnummer: veranstaltungsnummer=%s', veranstaltungsnummer);
 
     const [row]: { id: number }[] = await db
@@ -80,7 +98,10 @@ const checkUniqueVeranstaltungsnummer = async (veranstaltungsnummer: string): Pr
         return;
     }
 
-    logger.debug('checkUniqueVeranstaltungsnummer: veranstaltungsnummer %s existiert', veranstaltungsnummer);
+    logger.debug(
+        'checkUniqueVeranstaltungsnummer: veranstaltungsnummer %s existiert',
+        veranstaltungsnummer,
+    );
     throw new VeranstaltungsnummerExistsError(veranstaltungsnummer);
 };
 
@@ -124,7 +145,9 @@ export const insert = async (veranstaltungNeu: VeranstaltungNeuType) => {
             .values(veranstaltung)
             .returning({ id: veranstaltungTable.id });
         if (veranstaltungInsert === undefined) {
-            throw new InternalServerError(`Das Veranstaltung ${veranstaltung} wurde nicht eingefuegt.`);
+            throw new InternalServerError(
+                `Das Veranstaltung ${veranstaltung} wurde nicht eingefuegt.`,
+            );
         }
         const veranstaltungIdTmp = veranstaltungInsert.id;
 
@@ -195,7 +218,11 @@ const checkLatestVersion = async (id: number, versionStr: string) => {
  * @throws VersionInvalidException falls die Versionsnummer ungültig ist
  * @throws VersionOutdatedException falls die Versionsnummer veraltet ist
  */
-export const update = async (id: number, veranstaltung: VeranstaltungUpdateType, version: string) => {
+export const update = async (
+    id: number,
+    veranstaltung: VeranstaltungUpdateType,
+    version: string,
+) => {
     logger.debug('update: id=%s, veranstaltung=%o, version=%s', id, veranstaltung, version);
     if (id === undefined) {
         logger.debug('update: Keine gueltige ID');
@@ -294,15 +321,21 @@ export const addFile = async (
 
     const veranstaltungsdateiInsert = await db.transaction(async (tx) => {
         // evtl. vorhandene Datei löschen
-        await tx.delete(veranstaltungsdateiTable).where(eq(veranstaltungsdateiTable.veranstaltungId, veranstaltungId)).returning();
+        await tx
+            .delete(veranstaltungsdateiTable)
+            .where(eq(veranstaltungsdateiTable.veranstaltungId, veranstaltungId))
+            .returning();
 
         const veranstaltungsdatei: VeranstaltungsdateiInsert = {
             filename: name,
-            data: data as Uint8Array<ArrayBuffer>,
+            data,
             mimetype: type,
             veranstaltungId,
         };
-        const [result] = await tx.insert(veranstaltungsdateiTable).values(veranstaltungsdatei).returning();
+        const [result] = await tx
+            .insert(veranstaltungsdateiTable)
+            .values(veranstaltungsdatei)
+            .returning();
         return result;
     });
 
@@ -313,7 +346,7 @@ export const addFile = async (
     logger.debug(
         'addFile: id=%s, byteLength=%s, filename=%s, mimetype=%s',
         veranstaltungsdateiInsert.id,
-        (veranstaltungsdateiInsert.data as Uint8Array<ArrayBuffer>).byteLength,
+        veranstaltungsdateiInsert.data.byteLength,
         veranstaltungsdateiInsert.filename,
         veranstaltungsdateiInsert.mimetype,
     );

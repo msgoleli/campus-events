@@ -25,12 +25,8 @@
 // https://undici.nodejs.org (undici = 11 auf italienisch)
 // https://fetch.spec.whatwg.org
 
-// Alternativen:
-//    axios       https://axios-http.com
-//    got         https://github.com/sindresorhus/got
-
-import { type AxiosResponse, HttpStatusCode } from 'axios';
 import { CONTENT_TYPE, IF_NONE_MATCH } from '../constants.mts';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { describe, expect, test } from 'vitest';
 import { client } from './client.mts';
 
@@ -49,23 +45,22 @@ const idFalsch = 'xy';
 // -----------------------------------------------------------------------------
 // Test-Suite
 describe('GET /rest/:id', () => {
-    test.concurrent.each(ids)('Buch zu vorhandener ID %i', async (id) => {
+    test.concurrent.each(ids)('Veranstaltung zu vorhandener ID %i', async (id) => {
         // given
         // when
-        const { data, headers, request, status }: AxiosResponse<{ id: number }> = await client.get(
+        const { data, headers, request, status }: FetchResponse<{ id: number }> = await client.get(
             `/${id}`,
         );
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
         expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
-        // ClientHttp2Stream ist ein TypeScript-Interface aus dem Node-Modul '"node:http2'
-        expect(request.constructor.name).toBe('ClientHttp2Stream');
+        expect(request.responseURL).toContain(`/rest/${id}`);
 
         expect(data.id).toBe(id);
     });
 
-    test.concurrent('Kein Buch zu nicht-vorhandener ID', async () => {
+    test.concurrent('Kein Veranstaltung zu nicht-vorhandener ID', async () => {
         // given
         // when
         const { status } = await client.get(`/${idNichtVorhanden}`);
@@ -74,7 +69,7 @@ describe('GET /rest/:id', () => {
         expect(status).toBe(HttpStatusCode.NotFound);
     });
 
-    test.concurrent('Kein Buch zu falscher ID', async () => {
+    test.concurrent('Kein Veranstaltung zu falscher ID', async () => {
         // given
         // when
         const { status } = await client.get(`/${idFalsch}`);
@@ -83,7 +78,7 @@ describe('GET /rest/:id', () => {
         expect(status).toBe(HttpStatusCode.NotFound);
     });
 
-    test.concurrent.each(idsETag)(`Buch zu ID %i mit ${IF_NONE_MATCH}`, async (id) => {
+    test.concurrent.each(idsETag)(`Veranstaltung zu ID %i mit ${IF_NONE_MATCH}`, async (id) => {
         // given
         // when
         const { data, status } = await client.get(`/${id}`, {

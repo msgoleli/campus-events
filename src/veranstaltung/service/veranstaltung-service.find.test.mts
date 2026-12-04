@@ -43,11 +43,11 @@ vi.mock(import('../../config/db.mts'), () => {
 });
 
 const titel = 'Titel';
-const veranstaltungsnummer = '978-0-007-00644-1';
+const veranstaltungsnummer = 'CAMP-2026-004';
 const art = 'WORKSHOP';
 const bewertung = 1;
-const eintrittspreis = '1.1';
-const rabatt = '0.123';
+const eintrittspreis = 1.1;
+const rabatt = 0.123;
 const anmeldungOffen = true;
 const datum = '2026-02-08';
 const homepage = 'https://homepage.com';
@@ -81,7 +81,9 @@ const mockDrizzleQuery = () => {
     innerJoinMock.mockReturnValue({ where: whereMock });
     whereMock.mockReturnValueOnce({ offset: offsetMock }).mockResolvedValueOnce([{ count: 1 }]);
     offsetMock.mockReturnValue({ limit: limitMock });
-    limitMock.mockResolvedValueOnce([{ veranstaltung: veranstaltungSelectMock, titel: titelSelectMock }]);
+    limitMock.mockResolvedValueOnce([
+        { veranstaltung: veranstaltungSelectMock, titel: titelSelectMock },
+    ]);
 };
 
 const mockDrizzleQueryNotFound = () => {
@@ -108,7 +110,9 @@ describe('veranstaltung-service: find', () => {
         fromMock.mockReturnValue({ innerJoin: innerJoinMock });
         innerJoinMock.mockReturnValue({ offset: offsetMock });
         offsetMock.mockReturnValue({ limit: limitMock });
-        limitMock.mockResolvedValueOnce([{ veranstaltung: veranstaltungSelectMock, titel: titelSelectMock }]);
+        limitMock.mockResolvedValueOnce([
+            { veranstaltung: veranstaltungSelectMock, titel: titelSelectMock },
+        ]);
 
         // when
         const result = await findAll(pageable);
@@ -129,7 +133,9 @@ describe('veranstaltung-service: find', () => {
         fromMock.mockReturnValue({ innerJoin: innerJoinMock });
         innerJoinMock.mockReturnValue({ offset: offsetMock });
         offsetMock.mockReturnValue({ limit: limitMock });
-        limitMock.mockResolvedValueOnce([{ veranstaltung: veranstaltungSelectMock, titel: titelSelectMock }]);
+        limitMock.mockResolvedValueOnce([
+            { veranstaltung: veranstaltungSelectMock, titel: titelSelectMock },
+        ]);
 
         // when
         const result = await find({}, pageable);
@@ -252,7 +258,7 @@ describe('veranstaltung-service: find', () => {
 
     test('eintrittspreis max', async () => {
         // given
-        const suchparameter: Suchparameter = { eintrittspreis: Number.parseInt(eintrittspreis, 10) };
+        const suchparameter: Suchparameter = { eintrittspreis };
         const pageable: Pageable = { number: 1, size: 5 };
 
         mockDrizzleQuery();
@@ -279,7 +285,9 @@ describe('veranstaltung-service: find', () => {
         innerJoinMock.mockReturnValue({ where: whereMock });
         whereMock.mockReturnValueOnce({ offset: offsetMock }).mockResolvedValueOnce([{ count: 1 }]);
         offsetMock.mockReturnValue({ limit: limitMock });
-        limitMock.mockResolvedValueOnce([{ veranstaltung: veranstaltungSelectMock, titel: titelSelectMock }]);
+        limitMock.mockResolvedValueOnce([
+            { veranstaltung: veranstaltungSelectMock, titel: titelSelectMock },
+        ]);
 
         // when
         const result = await find(suchparameter as Record<string, string>, pageable);

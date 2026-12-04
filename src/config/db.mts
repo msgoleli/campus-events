@@ -32,6 +32,7 @@ const {
     database,
     password,
     host,
+    port,
     ssl: sslEnabled,
     cert,
     tlsMinVersion,
@@ -54,6 +55,7 @@ const connection: PoolConfig = {
     database,
     password,
     host,
+    port,
     ssl,
     ...(sslEnabled ? { sslnegotiation: 'direct' } : {}),
     // Connection Pool

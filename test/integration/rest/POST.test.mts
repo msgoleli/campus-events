@@ -14,30 +14,30 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { AxiosHeaders, type AxiosResponse, HttpStatusCode } from 'axios';
 import { BEARER, LOCATION } from '../constants.mts';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { type BuchNeuType } from '../../../src/buch/validation/buch-validation.mts';
 import { type ProblemDetails } from '../../../src/problem-details.mts';
+import { type VeranstaltungNeuType } from '../../../src/veranstaltung/validation/veranstaltung-validation.mts';
 import { client } from './client.mts';
 import { getToken } from './token.mts';
-import { idPattern } from '../../../src/buch/router/create-base-url.mts';
+import { idPattern } from '../../../src/veranstaltung/router/create-base-url.mts';
 
 // -----------------------------------------------------------------------------
 // T e s t d a t e n
 // -----------------------------------------------------------------------------
-const neuesBuch: Omit<BuchNeuType, 'datum'> & {
+const neuesVeranstaltung: Omit<VeranstaltungNeuType, 'datum'> & {
     datum: string;
 } = {
-    isbn: '978-0-007-00644-1',
-    rating: 1,
-    art: 'HARDCOVER',
-    preis: 99.99,
+    veranstaltungsnummer: 'CAMP-2026-071',
+    bewertung: 1,
+    art: 'WORKSHOP',
+    eintrittspreis: 99.99,
     rabatt: 0.0123,
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: '2025-02-28T00:00:00Z',
     homepage: 'https://post.rest',
-    schlagwoerter: ['JAVASCRIPT', 'TYPESCRIPT'],
+    schlagwoerter: ['CAMPUS', 'TECHNIK'],
     titel: {
         titel: 'Titelpost',
         untertitel: 'untertitelpos',
@@ -49,13 +49,13 @@ const neuesBuch: Omit<BuchNeuType, 'datum'> & {
         },
     ],
 };
-const neuesBuchInvalid: Record<string, unknown> = {
-    isbn: 'falsche-ISBN',
-    rating: -1,
+const neuesVeranstaltungInvalid: Record<string, unknown> = {
+    veranstaltungsnummer: 'falsche-Veranstaltungsnummer',
+    bewertung: -1,
     art: 'UNSICHTBAR',
-    preis: -1,
+    eintrittspreis: -1,
     rabatt: 2,
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: '12345-123-123',
     homepage: 'anyHomepage',
     titel: {
@@ -63,19 +63,21 @@ const neuesBuchInvalid: Record<string, unknown> = {
         untertitel: 'Untertitelinvalid',
     },
 };
-const neuesBuchIsbnExistiert: Omit<BuchNeuType, 'datum'> & { datum: string } = {
-    isbn: '978-3-897-22583-1',
-    rating: 1,
-    art: 'EPUB',
-    preis: 99.99,
+const neuesVeranstaltungVeranstaltungsnummerExistiert: Omit<VeranstaltungNeuType, 'datum'> & {
+    datum: string;
+} = {
+    veranstaltungsnummer: 'CAMP-2026-001',
+    bewertung: 1,
+    art: 'VORTRAG',
+    eintrittspreis: 99.99,
     rabatt: 0.09,
-    lieferbar: true,
+    anmeldungOffen: true,
     datum: '2025-02-28T00:00:00Z',
-    homepage: 'https://post.isbn/',
-    schlagwoerter: ['JAVASCRIPT', 'TYPESCRIPT'],
+    homepage: 'https://campus.example.edu/veranstaltungen/071',
+    schlagwoerter: ['CAMPUS', 'TECHNIK'],
     titel: {
-        titel: 'Titelpostisbn',
-        untertitel: 'Untertitelpostisbn',
+        titel: 'Titelpostveranstaltungsnummer',
+        untertitel: 'Untertitelpostveranstaltungsnummer',
     },
     abbildungen: [],
 };
@@ -91,13 +93,13 @@ describe('POST /rest', () => {
         token = await getToken('admin', 'p');
     });
 
-    test('Neues Buch', async () => {
+    test('Neues Veranstaltung', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response = await client.post('', neuesBuch, { headers });
+        const response = await client.post('', neuesVeranstaltung, { headers });
 
         // then
         const { status } = response;
@@ -119,16 +121,16 @@ describe('POST /rest', () => {
         expect(idPattern.test(idStr ?? '')).toBe(true);
     });
 
-    test('Neues Buch mit ungueltigen Daten', async () => {
+    test('Neues Veranstaltung mit ungueltigen Daten', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         const expectedPaths = [
-            'isbn',
-            'rating',
+            'veranstaltungsnummer',
+            'bewertung',
             'art',
-            'preis',
+            'eintrittspreis',
             'rabatt',
             'datum',
             'homepage',
@@ -136,9 +138,9 @@ describe('POST /rest', () => {
         ];
 
         // when
-        const { data, status }: AxiosResponse<ProblemDetails> = await client.post(
+        const { data, status }: FetchResponse<ProblemDetails> = await client.post(
             '',
-            neuesBuchInvalid,
+            neuesVeranstaltungInvalid,
             { headers },
         );
 
@@ -155,43 +157,43 @@ describe('POST /rest', () => {
         expect(paths).toStrictEqual(expect.arrayContaining(expectedPaths));
     });
 
-    test('Neues Buch, aber die ISBN existiert bereits', async () => {
+    test('Neues Veranstaltung, aber die Veranstaltungsnummer existiert bereits', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const { data, status }: AxiosResponse<ProblemDetails> = await client.post(
+        const { data, status }: FetchResponse<ProblemDetails> = await client.post(
             '',
-            neuesBuchIsbnExistiert,
+            neuesVeranstaltungVeranstaltungsnummerExistiert,
             { headers },
         );
 
         // then
         expect(status).toBe(HttpStatusCode.UnprocessableContent);
-        expect(data.detail).toStrictEqual(expect.stringContaining('ISBN'));
+        expect(data.detail).toStrictEqual(expect.stringContaining('Veranstaltungsnummer'));
     });
 
-    test.concurrent('Neues Buch, aber ohne Token', async () => {
+    test.concurrent('Neues Veranstaltung, aber ohne Token', async () => {
         // when
-        const { status } = await client.post('', neuesBuch);
+        const { status } = await client.post('', neuesVeranstaltung);
 
         // then
         expect(status).toBe(HttpStatusCode.Unauthorized);
     });
 
-    test.concurrent('Neues Buch, aber mit falschem Token', async () => {
+    test.concurrent('Neues Veranstaltung, aber mit falschem Token', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} FALSCHER_TOKEN`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} FALSCHER_TOKEN`);
 
         // when
-        const { status } = await client.post('', neuesBuch, { headers });
+        const { status } = await client.post('', neuesVeranstaltung, { headers });
 
         // then
         expect(status).toBe(HttpStatusCode.Unauthorized);
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    // eslint-disable-next-line @technik-eslint/no-empty-function
     test.concurrent.todo('Abgelaufener Token', () => {});
 });

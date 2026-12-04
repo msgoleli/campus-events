@@ -13,12 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import axios from 'axios';
+import { createFetchClient } from '../fetch-client.mts';
 import { restURL } from '../constants.mts';
 
-// "Accept: APPLICATION_JSON" ist default https://axios.rest/pages/advanced/request-config.html#headers
-export const client = axios.create({
-    baseURL: restURL,
-    httpVersion: 2,
-    validateStatus: () => true,
-});
+export const client = createFetchClient(restURL, { accept: 'application/json' });

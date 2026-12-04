@@ -38,6 +38,7 @@ vi.mock(import('../../config/db.mts'), () => {
     };
 });
 
+// oxlint-disable-next-line max-lines-per-function
 describe('veranstaltung-service: findById', () => {
     beforeEach(() => {
         vi.resetAllMocks();
@@ -55,11 +56,11 @@ describe('veranstaltung-service: findById', () => {
         const veranstaltungSelectMock: Readonly<VeranstaltungSelect> = {
             id,
             version: 0,
-            veranstaltungsnummer: '978-0-007-00644-1',
+            veranstaltungsnummer: 'CAMP-2026-004',
             bewertung: 1,
             art: 'WORKSHOP',
-            eintrittspreis: '1.1',
-            rabatt: '0.0123',
+            eintrittspreis: 1.1,
+            rabatt: 0.0123,
             anmeldungOffen: true,
             datum: new Date(),
             homepage: 'https://post.rest',
@@ -73,10 +74,15 @@ describe('veranstaltung-service: findById', () => {
             untertitel: 'Untertitel',
             veranstaltungId: id,
         };
-        const expectedVeranstaltungDTO: VeranstaltungDTO = new VeranstaltungDTO(veranstaltungSelectMock, titelSelectMock);
+        const expectedVeranstaltungDTO: VeranstaltungDTO = new VeranstaltungDTO(
+            veranstaltungSelectMock,
+            titelSelectMock,
+        );
 
         // Mocking der Drizzle-Abfrage
-        limitMock.mockResolvedValueOnce([{ veranstaltung: veranstaltungSelectMock, titel: titelSelectMock }]);
+        limitMock.mockResolvedValueOnce([
+            { veranstaltung: veranstaltungSelectMock, titel: titelSelectMock },
+        ]);
 
         // when
         const actualVeranstaltungDTO = await findById(id);

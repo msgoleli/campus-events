@@ -60,7 +60,7 @@ vi.mock(import('../../config/db.mts'), () => {
 });
 
 const veranstaltung: VeranstaltungUpdateType = {
-    veranstaltungsnummer: '978-0-201-63361-0',
+    veranstaltungsnummer: 'CAMP-2026-003',
     bewertung: 5,
     art: 'WORKSHOP',
     eintrittspreis: 3333,

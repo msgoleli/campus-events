@@ -14,19 +14,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import {
-    type VeranstaltungNeuInput,
-    type VeranstaltungUpdateInput,
     type CreatePayload,
     type DeletePayload,
     type ID,
     type UpdatePayload,
-    toVeranstaltungNeu,
+    type VeranstaltungNeuInput,
+    type VeranstaltungUpdateInput,
     toID,
     toInt,
     toNumber,
     toUpdate,
+    toVeranstaltungNeu,
 } from './types.mts';
-import { VeranstaltungNeuSchema, VeranstaltungUpdateGraphQLSchema } from '../validation/veranstaltung-validation.mts';
+import {
+    VeranstaltungNeuSchema,
+    VeranstaltungUpdateGraphQLSchema,
+} from '../validation/veranstaltung-validation.mts';
 import { deleteFn, insert, update } from '../service/veranstaltung-write-service.mts';
 import { GraphQLError } from 'graphql';
 import { NotFoundError } from '../service/errors.mts';

@@ -1,3 +1,4 @@
+// oxlint-disable import/max-dependencies
 // Copyright (C) 2026 - present Juergen Zimmermann, Hochschule Karlsruhe
 //
 // This program is free software: you can redistribute it and/or modify
@@ -16,8 +17,8 @@
 import { type Context, Hono, type Next } from 'hono';
 import { ForbiddenError, UnauthorizedError } from './security/errors.mts';
 import {
-    VeranstaltungsnummerExistsError,
     NotFoundError,
+    VeranstaltungsnummerExistsError,
     VersionInvalidError,
     VersionOutdatedError,
 } from './veranstaltung/service/errors.mts';
@@ -32,10 +33,9 @@ import {
 import { BadRequestError } from './veranstaltung/router/errors.mts';
 import { type ZodError } from 'zod';
 import { router as authRouter } from './security/auth-router.mts';
-import { router as veranstaltungWriteRouter } from './veranstaltung/router/veranstaltung-write-router.mts';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
-import { corsOptions } from './config/cors-options.mts'; // oxlint-disable-line import/max-dependencies
+import { corsOptions } from './config/cors-options.mts';
 import { defineMiddleware } from 'hono/factory';
 import { router as devRouter } from './config/dev/dev-router.mts';
 import { getConfig } from './config/config.mts';
@@ -50,6 +50,7 @@ import { router } from './veranstaltung/router/veranstaltung-router.mts';
 import { secureHeaders } from 'hono/secure-headers';
 import { showRoutes } from 'hono/dev';
 import { trackMetrics } from './monitoring/prometheus-metrics.mts';
+import { router as veranstaltungWriteRouter } from './veranstaltung/router/veranstaltung-write-router.mts';
 
 /**
  * Web-Applikation mit Hono. https://e18e.dev/docs/replacements/express#hono

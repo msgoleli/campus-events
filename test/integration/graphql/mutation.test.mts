@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { AxiosHeaders, type AxiosResponse, HttpStatusCode } from 'axios';
 import { BEARER, CONTENT_TYPE } from '../constants.mts';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type ErrorsType } from './query.test.mts';
 import { type GraphQLQuery } from './graphql.mts';
@@ -59,22 +59,22 @@ describe('GraphQL Mutations', () => {
     });
 
     // -------------------------------------------------------------------------
-    test('Neues Buch', async () => {
+    test('Neues Veranstaltung', async () => {
         // given
         const mutation: GraphQLQuery = {
             query: `
                 mutation {
                     create(
                         input: {
-                            isbn: "978-1-491-95035-7",
-                            rating: 1,
-                            art: EPUB,
-                            preis: 99.99,
+                            veranstaltungsnummer: "CAMP-2026-081",
+                            bewertung: 1,
+                            art: VORTRAG,
+                            eintrittspreis: 99.99,
                             rabatt: 0.0123,
-                            lieferbar: true,
+                            anmeldungOffen: true,
                             datum: "2022-02-28T00:00:00Z",
                             homepage: "https://create.mutation",
-                            schlagwoerter: ["JAVASCRIPT", "TYPESCRIPT"],
+                            schlagwoerter: ["CAMPUS", "TECHNIK"],
                             titel: {
                                 titel: "Titelcreatemutation",
                                 untertitel: "untertitelcreatemutation"
@@ -90,11 +90,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<CreateSuccessType> = await client.post('', mutation, {
+        const response: FetchResponse<CreateSuccessType> = await client.post('', mutation, {
             headers,
         });
 
@@ -119,22 +119,22 @@ describe('GraphQL Mutations', () => {
     });
 
     // -------------------------------------------------------------------------
-    test('Buch mit ungueltigen Werten neu anlegen', async () => {
+    test('Veranstaltung mit ungueltigen Werten neu anlegen', async () => {
         // given
         const mutation: GraphQLQuery = {
             query: `
                 mutation {
                     create(
                         input: {
-                            isbn: "falsche-ISBN",
-                            rating: -1,
-                            art: EPUB,
-                            preis: -1,
+                            veranstaltungsnummer: "falsche-Veranstaltungsnummer",
+                            bewertung: -1,
+                            art: VORTRAG,
+                            eintrittspreis: -1,
                             rabatt: 2,
-                            lieferbar: false,
+                            anmeldungOffen: false,
                             datum: "12345-123-123",
                             homepage: "anyHomepage",
-                            schlagwoerter: ["JAVASCRIPT"],
+                            schlagwoerter: ["CAMPUS"],
                             titel: {
                                 titel: "?!"
                             }
@@ -145,12 +145,20 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const expectedPaths = ['isbn', 'rating', 'preis', 'rabatt', 'datum', 'homepage', 'titel'];
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const expectedPaths = [
+            'veranstaltungsnummer',
+            'bewertung',
+            'eintrittspreis',
+            'rabatt',
+            'datum',
+            'homepage',
+            'titel',
+        ];
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<CreateErrorsType> = await client.post('', mutation, {
+        const response: FetchResponse<CreateErrorsType> = await client.post('', mutation, {
             headers,
         });
 
@@ -181,7 +189,7 @@ describe('GraphQL Mutations', () => {
     });
 
     // -------------------------------------------------------------------------
-    test('Buch aktualisieren', async () => {
+    test('Veranstaltung aktualisieren', async () => {
         // given
         const mutation: GraphQLQuery = {
             query: `
@@ -190,15 +198,15 @@ describe('GraphQL Mutations', () => {
                         input: {
                             id: "40",
                             version: 0,
-                            isbn: "978-0-007-09732-6",
-                            rating: 5,
-                            art: HARDCOVER,
-                            preis: 444.44,
+                            veranstaltungsnummer: "CAMP-2026-040",
+                            bewertung: 5,
+                            art: WORKSHOP,
+                            eintrittspreis: 444.44,
                             rabatt: 0.099,
-                            lieferbar: false,
+                            anmeldungOffen: false,
                             datum: "2025-04-04T00:00:00Z",
                             homepage: "https://update.mutation"
-                            schlagwoerter: ["JAVA", "PYTHON"],
+                            schlagwoerter: ["KULTUR", "KARRIERE"],
                         }
                     ) {
                         version
@@ -206,11 +214,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<UpdateSuccessType> = await client.post('', mutation, {
+        const response: FetchResponse<UpdateSuccessType> = await client.post('', mutation, {
             headers,
         });
 
@@ -231,7 +239,7 @@ describe('GraphQL Mutations', () => {
     });
 
     // -------------------------------------------------------------------------
-    test('Buch mit ungueltigen Werten aktualisieren', async () => {
+    test('Veranstaltung mit ungueltigen Werten aktualisieren', async () => {
         // given
         const id = '40';
         const mutation: GraphQLQuery = {
@@ -241,15 +249,15 @@ describe('GraphQL Mutations', () => {
                         input: {
                             id: "${id}",
                             version: 0,
-                            isbn: "falsche-ISBN",
-                            rating: -1,
-                            art: EPUB,
-                            preis: -1,
+                            veranstaltungsnummer: "falsche-Veranstaltungsnummer",
+                            bewertung: -1,
+                            art: VORTRAG,
+                            eintrittspreis: -1,
                             rabatt: 2,
-                            lieferbar: false,
+                            anmeldungOffen: false,
                             datum: "12345-123-123",
                             homepage: "anyHomepage",
-                            schlagwoerter: ["JAVASCRIPT", "TYPESCRIPT"]
+                            schlagwoerter: ["CAMPUS", "TECHNIK"]
                         }
                     ) {
                         version
@@ -257,12 +265,19 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const expectedPaths = ['isbn', 'rating', 'preis', 'rabatt', 'datum', 'homepage'];
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const expectedPaths = [
+            'veranstaltungsnummer',
+            'bewertung',
+            'eintrittspreis',
+            'rabatt',
+            'datum',
+            'homepage',
+        ];
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<UpdateErrorsType> = await client.post('', mutation, {
+        const response: FetchResponse<UpdateErrorsType> = await client.post('', mutation, {
             headers,
         });
 
@@ -290,7 +305,7 @@ describe('GraphQL Mutations', () => {
     });
 
     // -------------------------------------------------------------------------
-    test('Nicht-vorhandenes Buch aktualisieren', async () => {
+    test('Nicht-vorhandenes Veranstaltung aktualisieren', async () => {
         // given
         const id = '999999';
         const mutation: GraphQLQuery = {
@@ -300,15 +315,15 @@ describe('GraphQL Mutations', () => {
                         input: {
                             id: "${id}",
                             version: 0,
-                            isbn: "978-0-007-09732-6",
-                            rating: 5,
-                            art: EPUB,
-                            preis: 99.99,
+                            veranstaltungsnummer: "CAMP-2026-040",
+                            bewertung: 5,
+                            art: VORTRAG,
+                            eintrittspreis: 99.99,
                             rabatt: 0.099,
-                            lieferbar: false,
+                            anmeldungOffen: false,
                             datum: "2021-01-02T00:00:00Z",
                             homepage: "https://acme.com",
-                            schlagwoerter: ["JAVASCRIPT", "TYPESCRIPT"]
+                            schlagwoerter: ["CAMPUS", "TECHNIK"]
                         }
                     ) {
                         version
@@ -316,11 +331,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<UpdateErrorsType> = await client.post('', mutation, {
+        const response: FetchResponse<UpdateErrorsType> = await client.post('', mutation, {
             headers,
         });
 
@@ -341,7 +356,7 @@ describe('GraphQL Mutations', () => {
 
         const { message, path, extensions } = error!;
 
-        expect(message).toBe(`Es gibt kein Buch mit der ID ${id.toLowerCase()}.`);
+        expect(message).toBe(`Es gibt kein Veranstaltung mit der ID ${id.toLowerCase()}.`);
         expect(path).toBeDefined();
         expect(path![0]).toBe('update');
         expect(extensions).toBeDefined();
@@ -349,7 +364,7 @@ describe('GraphQL Mutations', () => {
     });
 
     // -------------------------------------------------------------------------
-    test('Buch loeschen', async () => {
+    test('Veranstaltung loeschen', async () => {
         // given
         const mutation: GraphQLQuery = {
             query: `
@@ -360,11 +375,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<DeleteSuccessType> = await client.post('', mutation, {
+        const response: FetchResponse<DeleteSuccessType> = await client.post('', mutation, {
             headers,
         });
 
@@ -382,7 +397,7 @@ describe('GraphQL Mutations', () => {
     });
 
     // -------------------------------------------------------------------------
-    test('Buch loeschen als "user"', async () => {
+    test('Veranstaltung loeschen als "user"', async () => {
         // given
         const mutation: GraphQLQuery = {
             query: `
@@ -393,11 +408,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${tokenUser}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${tokenUser}`);
 
         // when
-        const response: AxiosResponse<DeleteErrorsType> = await client.post('', mutation, {
+        const response: FetchResponse<DeleteErrorsType> = await client.post('', mutation, {
             headers,
         });
 

@@ -13,7 +13,10 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { type VeranstaltungNeuType, type VeranstaltungUpdateType } from '../validation/veranstaltung-validation.mts';
+import {
+    type VeranstaltungNeuType,
+    type VeranstaltungUpdateType,
+} from '../validation/veranstaltung-validation.mts';
 import { type VeranstaltungDTO } from '../service/veranstaltung-dto.mts';
 import { type Veranstaltungsart } from '../service/suchparameter.mts';
 
@@ -188,7 +191,9 @@ export const toUpdate = (veranstaltung: VeranstaltungUpdateInput): Veranstaltung
     delete (veranstaltungOhneDatum as any).id;
     delete (veranstaltungOhneDatum as any).version;
     const veranstaltungUpdate: VeranstaltungUpdateType =
-        datum === undefined ? { ...veranstaltungOhneDatum } : { ...veranstaltungOhneDatum, datum: new Date(datum) };
+        datum === undefined
+            ? { ...veranstaltungOhneDatum }
+            : { ...veranstaltungOhneDatum, datum: new Date(datum) };
     return veranstaltungUpdate;
 };
 

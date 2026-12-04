@@ -19,9 +19,14 @@
  * @packageDocumentation
  */
 
-import { VeranstaltungDTO, type VeranstaltungSelect } from './veranstaltung-dto.mts';
 import { type Suchparameter, suchparameterNamen } from './suchparameter.mts';
-import { abbildungTable, veranstaltungsdateiTable, veranstaltungTable, titelTable } from '../../db/schema.mts';
+import { VeranstaltungDTO, type VeranstaltungSelect } from './veranstaltung-dto.mts';
+import {
+    abbildungTable,
+    titelTable,
+    veranstaltungTable,
+    veranstaltungsdateiTable,
+} from '../../db/schema.mts';
 import { count, eq } from 'drizzle-orm';
 import { type AbbildungSelect } from './abbildung-dto.mts';
 import { NotFoundError } from './errors.mts';
@@ -110,7 +115,11 @@ export const findByIdMitAbb = async (id: number): Promise<Readonly<Veranstaltung
     // Abbildungen als JSON-Array fuer das eine gefundene Veranstaltung
     const abbildungRows = rows.filter((row) => row !== undefined).map((row) => row.abbildung);
 
-    const veranstaltungDTO: VeranstaltungDTO = new VeranstaltungDTO(firstRow.veranstaltung, firstRow.titel, abbildungRows);
+    const veranstaltungDTO: VeranstaltungDTO = new VeranstaltungDTO(
+        firstRow.veranstaltung,
+        firstRow.titel,
+        abbildungRows,
+    );
     logger.debug('findByIdMitAbb: veranstaltungDTO=%o', veranstaltungDTO);
     return veranstaltungDTO;
 };
@@ -215,7 +224,13 @@ export const checkKeys = (keys: string[]) => {
 export const checkEnums = (suchparameter: Suchparameter) => {
     const { art } = suchparameter;
     logger.debug('#checkEnums: Suchparameter "art=%s"', art);
-    return art === undefined || art === 'VORTRAG' || art === 'WORKSHOP' || art === 'KULTUR' || art === 'KARRIERE';
+    return (
+        art === undefined ||
+        art === 'VORTRAG' ||
+        art === 'WORKSHOP' ||
+        art === 'KULTUR' ||
+        art === 'KARRIERE'
+    );
 };
 
 /**

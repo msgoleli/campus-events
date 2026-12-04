@@ -38,7 +38,7 @@ headers.append(CONTENT_TYPE, X_WWW_FORM_URLENCODED);
 const logger = getLogger('keycloak-service');
 
 // Logging der Rollen: wird auf Client-Seite benoetigt
-// { ..., "azp": "javascript-client", "exp": ..., "resource_access": { "javascript-client": { "roles": ["admin"] } ...}
+// { ..., "azp": "campus-events-api-client", "resource_access": { "campus-events-api-client": { "roles": ["admin"] } ...}
 // azp = authorized party
 const logPayload = (responseBody: unknown) => {
     if (

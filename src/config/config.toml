@@ -14,6 +14,8 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 [server]
+port = 3001
+nodeEnv = "development"
 https = false
 #host = <AUFRUF VON hostname()>
 #port = 3000
@@ -24,6 +26,7 @@ allowHTTP1 = true
 
 [db]
 ssl = false
+port = 5433
 #user = "campus_events"
 #admin = "postgres"
 #database = "campus_events"
@@ -44,7 +47,7 @@ populate = true
 [keycloak]
 https = false
 host = "localhost"
-port = 8880
+port = 8881
 # Keycloak liefert Tokens mit der internen Compose-Issuer-URL aus.
 issuerUrl = "http://keycloak:8080/realms/campus-events"
 #realm = "campus-events"

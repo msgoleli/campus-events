@@ -17,7 +17,12 @@ import {
 import { sql } from 'drizzle-orm';
 
 export const campusEventsSchema = pgSchema('campus_events');
-export const veranstaltungsart = campusEventsSchema.enum('Veranstaltungsart', ['VORTRAG', 'WORKSHOP', 'KULTUR', 'KARRIERE']);
+export const veranstaltungsart = campusEventsSchema.enum('Veranstaltungsart', [
+    'VORTRAG',
+    'WORKSHOP',
+    'KULTUR',
+    'KARRIERE',
+]);
 export type Veranstaltungsart = (typeof veranstaltungsart.enumValues)[number];
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
@@ -42,7 +47,10 @@ export const veranstaltungTable = campusEventsSchema.table(
     (table) => [
         unique('veranstaltung_veranstaltungsnummer_key').on(table.veranstaltungsnummer),
         index('veranstaltung_art_datum_idx').on(table.art, table.datum),
-        check('veranstaltung_bewertung_check', sql`(${table.bewertung} >= 0 AND ${table.bewertung} <= 5)`),
+        check(
+            'veranstaltung_bewertung_check',
+            sql`(${table.bewertung} >= 0 AND ${table.bewertung} <= 5)`,
+        ),
         check('veranstaltung_eintrittspreis_check', sql`${table.eintrittspreis} >= 0`),
         check('veranstaltung_rabatt_check', sql`(${table.rabatt} >= 0 AND ${table.rabatt} < 1)`),
     ],

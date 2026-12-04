@@ -2,11 +2,11 @@
   "extends": "../../tsconfig.json",
   "include": [
     "script.ts",
-    "isbn_generate.ts",
-    "../../src/buch/router/buch-validation.mts"
+    "veranstaltungsnummer_generate.ts",
+    "../../src/veranstaltung/router/veranstaltung-validation.mts"
   ],
   "compilerOptions": {
-    // https://www.typescriptlang.org/tsconfig/#isolatedModules
+    // https://www.techniklang.org/tsconfig/#isolatedModules
     "isolatedModules": true,
     "lib": ["ES2024", "dom"]
   }

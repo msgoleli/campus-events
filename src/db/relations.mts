@@ -1,31 +1,38 @@
+import {
+    abbildungTable,
+    titelTable,
+    veranstaltungTable,
+    veranstaltungsdateiTable,
+} from './schema.mts';
 import { defineRelations } from 'drizzle-orm';
-import { abbildungTable, titelTable, veranstaltungTable, veranstaltungsdateiTable } from './schema.mts';
 
 export const relations = defineRelations(
     { abbildungTable, titelTable, veranstaltungTable, veranstaltungsdateiTable },
-    (r) => ({
-        abbildungTable: {
-            veranstaltung: r.one.veranstaltungTable({
-                from: r.abbildungTable.veranstaltungId,
-                to: r.veranstaltungTable.id,
-            }),
-        },
-        titelTable: {
-            veranstaltung: r.one.veranstaltungTable({
-                from: r.titelTable.veranstaltungId,
-                to: r.veranstaltungTable.id,
-            }),
-        },
-        veranstaltungTable: {
-            abbildungen: r.many.abbildungTable(),
-            titel: r.one.titelTable(),
-            veranstaltungsdatei: r.one.veranstaltungsdateiTable(),
-        },
-        veranstaltungsdateiTable: {
-            veranstaltung: r.one.veranstaltungTable({
-                from: r.veranstaltungsdateiTable.veranstaltungId,
-                to: r.veranstaltungTable.id,
-            }),
-        },
-    }),
+    (relation) => {
+        return {
+            abbildungTable: {
+                veranstaltung: relation.one.veranstaltungTable({
+                    from: relation.abbildungTable.veranstaltungId,
+                    to: relation.veranstaltungTable.id,
+                }),
+            },
+            titelTable: {
+                veranstaltung: relation.one.veranstaltungTable({
+                    from: relation.titelTable.veranstaltungId,
+                    to: relation.veranstaltungTable.id,
+                }),
+            },
+            veranstaltungTable: {
+                abbildungen: relation.many.abbildungTable(),
+                titel: relation.one.titelTable(),
+                veranstaltungsdatei: relation.one.veranstaltungsdateiTable(),
+            },
+            veranstaltungsdateiTable: {
+                veranstaltung: relation.one.veranstaltungTable({
+                    from: relation.veranstaltungsdateiTable.veranstaltungId,
+                    to: relation.veranstaltungTable.id,
+                }),
+            },
+        };
+    },
 );

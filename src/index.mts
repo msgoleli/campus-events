@@ -27,7 +27,6 @@ const logger = getLogger('app');
 
 // "Top-level await"
 const config = await getConfig();
-logger.debug('config: %o', config);
 
 // Destructuring
 const { allowHTTP1, certFile, https, keyFile, nodeEnv, port, runtime } = config.server;

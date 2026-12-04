@@ -18,9 +18,9 @@
  * @packageDocumentation
  */
 
-import { type Veranstaltungsart, type Suchparameter } from './suchparameter.mts';
-import { type SQLWrapper, and, arrayContains, eq, gte, ilike, lte } from 'drizzle-orm';
-import { veranstaltungTable, titelTable } from '../../db/schema.mts';
+import { type SQLWrapper, and, eq, gte, ilike, lte, sql } from 'drizzle-orm';
+import { type Suchparameter, type Veranstaltungsart } from './suchparameter.mts';
+import { titelTable, veranstaltungTable } from '../../db/schema.mts';
 import { NotFoundError } from './errors.mts';
 import { getLogger } from '../../logger/logger.mts';
 
@@ -71,13 +71,7 @@ const logger = getLogger('buildWhere', 'func');
  */
 // "rest properties" ab ES 2018 https://github.com/tc39/proposal-object-rest-spread
 // oxlint-disable-next-line max-lines-per-function
-export const buildWhere = ({
-    campus,
-    technik,
-    kultur,
-    karriere,
-    ...restProps
-}: Suchparameter) => {
+export const buildWhere = ({ campus, technik, kultur, karriere, ...restProps }: Suchparameter) => {
     logger.debug(
         'buildWhere: campus=%s, technik=%s, kultur=%s, karriere=%s, restProps=%o',
         campus,
@@ -149,7 +143,9 @@ export const buildWhere = ({
         karriere,
     });
     if (schlagwoerter.length > 0) {
-        conditions.push(arrayContains(veranstaltungTable.schlagwoerter, schlagwoerter));
+        conditions.push(
+            sql`${veranstaltungTable.schlagwoerter} @> ${JSON.stringify(schlagwoerter)}::jsonb`,
+        );
     }
 
     if (conditions.length === 0) {

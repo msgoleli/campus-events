@@ -74,7 +74,7 @@ const verifyToken = async (token: string) => {
 //   "iat": ...,
 //   ...
 //   "resource_access": {
-//     "javascript-client": {
+//     "campus-events-api-client": {
 //       "roles": ["admin"]
 //     }
 const getRollen = (payload: any) => {

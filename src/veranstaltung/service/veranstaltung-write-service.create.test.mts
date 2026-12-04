@@ -14,9 +14,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import type Mail from 'nodemailer/lib/mailer/index.d.ts';
 import { type VeranstaltungNeuType } from '../validation/veranstaltung-validation.mts';
 import { VeranstaltungsnummerExistsError } from './errors.mts';
-import type Mail from 'nodemailer/lib/mailer/index.d.ts';
 import { type createTransport } from 'nodemailer';
 import { insert } from './veranstaltung-write-service.mts';
 
@@ -72,7 +72,7 @@ vi.mock(import('nodemailer'), () => {
 });
 
 const veranstaltung: VeranstaltungNeuType = {
-    veranstaltungsnummer: '978-0-007-00644-1',
+    veranstaltungsnummer: 'CAMP-2026-004',
     bewertung: 1,
     art: 'WORKSHOP',
     eintrittspreis: 1.1,

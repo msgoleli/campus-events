@@ -14,17 +14,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import {
-    type Veranstaltung,
     type ID,
     type SuchParameterInput,
-    toVeranstaltungType,
+    type Veranstaltung,
     toSuchparameter,
+    toVeranstaltungType,
 } from './types.mts';
 import { find, findById } from '../service/veranstaltung-service.mts';
-import { type VeranstaltungDTO } from '../service/veranstaltung-dto.mts';
 import { GraphQLError } from 'graphql';
 import { NotFoundError } from '../service/errors.mts';
 import { type Slice } from '../service/slice.mts';
+import { type VeranstaltungDTO } from '../service/veranstaltung-dto.mts';
 import { createPageable } from '../service/pageable.mts';
 import { getLogger } from '../../logger/logger.mts';
 
@@ -91,7 +91,9 @@ export const veranstaltungenHandler = async (input?: SuchParameterInput | undefi
     }
     logger.debug('veranstaltungenHandler: veranstaltungenSlice=%o', veranstaltungenSlice);
 
-    const result = veranstaltungenSlice.content.map((veranstaltung) => toVeranstaltungType(veranstaltung as VeranstaltungDTO));
+    const result = veranstaltungenSlice.content.map((veranstaltung) =>
+        toVeranstaltungType(veranstaltung as VeranstaltungDTO),
+    );
     logger.debug('veranstaltungenHandler: result=%o', result);
     return result;
 };

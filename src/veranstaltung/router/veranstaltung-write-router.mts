@@ -14,18 +14,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import {
+    VeranstaltungNeuSchema,
+    type VeranstaltungNeuType,
+    VeranstaltungUpdateSchema,
+    type VeranstaltungUpdateType,
+} from '../validation/veranstaltung-validation.mts';
+import {
     type VeranstaltungsdateiInsert,
     addFile,
     deleteFn,
     insert,
     update,
 } from '../service/veranstaltung-write-service.mts';
-import {
-    VeranstaltungNeuSchema,
-    type VeranstaltungNeuType,
-    VeranstaltungUpdateSchema,
-    type VeranstaltungUpdateType,
-} from '../validation/veranstaltung-validation.mts';
 import { badRequest, createProblemDetails, preconditionRequired } from '../../problem-details.mts';
 import { Hono } from 'hono';
 import { createBaseUrl } from './create-base-url.mts';
@@ -92,7 +92,8 @@ router.put('/:id', rolesRequired('admin', 'user'), async (c) => {
     } catch {
         return createProblemDetails(c, badRequest, 'Ungueltiges JSON');
     }
-    const veranstaltungUpdate: VeranstaltungUpdateType = VeranstaltungUpdateSchema.parse(requestBody);
+    const veranstaltungUpdate: VeranstaltungUpdateType =
+        VeranstaltungUpdateSchema.parse(requestBody);
     logger.debug('put: veranstaltungUpdate=%o', veranstaltungUpdate);
 
     const neueVersion = await update(idNumber, veranstaltungUpdate, version);
@@ -153,7 +154,13 @@ router.post('/:id', rolesRequired('admin', 'user'), async (c) => {
         return createProblemDetails(c, badRequest, `Datei mit ${size} Bytes`);
     }
     const buffer = Buffer.from(await file.arrayBuffer());
-    const veranstaltungsdatei: VeranstaltungsdateiInsert = await addFile(idNumber, buffer, name, size, type);
+    const veranstaltungsdatei: VeranstaltungsdateiInsert = await addFile(
+        idNumber,
+        buffer,
+        name,
+        size,
+        type,
+    );
     logger.debug(
         'upload: byteLength=%s, filename=%s, mimetype=%s',
         (veranstaltungsdatei.data as Uint8Array<ArrayBuffer>).byteLength,

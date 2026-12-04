@@ -13,9 +13,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { AxiosHeaders, HttpStatusCode } from 'axios';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { BEARER } from '../constants.mts';
+import { HttpStatusCode } from '../fetch-client.mts';
 import { client } from './client.mts';
 import { getToken } from './token.mts';
 
@@ -37,10 +37,10 @@ describe('DELETE /rest', () => {
         tokenUser = await getToken('user', 'p');
     });
 
-    test.concurrent('Vorhandenes Buch loeschen', async () => {
+    test.concurrent('Vorhandenes Veranstaltung loeschen', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
         const { status } = await client.delete(`/${id}`, { headers });
@@ -49,7 +49,7 @@ describe('DELETE /rest', () => {
         expect(status).toBe(HttpStatusCode.NoContent);
     });
 
-    test.concurrent('Buch loeschen, aber ohne Token', async () => {
+    test.concurrent('Veranstaltung loeschen, aber ohne Token', async () => {
         // given
         // when
         const { status } = await client.delete(`/${id}`);
@@ -58,10 +58,10 @@ describe('DELETE /rest', () => {
         expect(status).toBe(HttpStatusCode.Unauthorized);
     });
 
-    test.concurrent('Buch loeschen, aber mit falschem Token', async () => {
+    test.concurrent('Veranstaltung loeschen, aber mit falschem Token', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} FALSCHER_TOKEN`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} FALSCHER_TOKEN`);
 
         // when
         const { status } = await client.delete(`/${id}`, { headers });
@@ -70,10 +70,10 @@ describe('DELETE /rest', () => {
         expect(status).toBe(HttpStatusCode.Unauthorized);
     });
 
-    test.concurrent('Vorhandenes Buch als "user" loeschen', async () => {
+    test.concurrent('Vorhandenes Veranstaltung als "user" loeschen', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${tokenUser}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${tokenUser}`);
 
         // when
         const { status } = await client.delete(`/60`, { headers });

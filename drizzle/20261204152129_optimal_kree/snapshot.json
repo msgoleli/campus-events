@@ -3,16 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "f87d5a50-70f6-40a6-b891-232c47048880",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
       "statementType": "create_schema",
-      "statementTarget": [
-        "schema",
-        "campus_events"
-      ],
+      "statementTarget": ["schema", "campus_events"],
       "writes": [
         "s|sch|campus_events",
         "n|sch|campus_events",
@@ -21,28 +16,18 @@
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "campus_events",
-        "Veranstaltungsart"
-      ],
+      "statementTarget": ["enum", "campus_events", "Veranstaltungsart"],
       "writes": [
         "s|enum|campus_events.Veranstaltungsart",
         "n|enum|campus_events.Veranstaltungsart",
         "e|enum|campus_events.Veranstaltungsart",
         "n|type|campus_events.Veranstaltungsart"
       ],
-      "reads": [
-        "n|sch|campus_events"
-      ]
+      "reads": ["n|sch|campus_events"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "campus_events",
-        "abbildung"
-      ],
+      "statementTarget": ["table", "campus_events", "abbildung"],
       "writes": [
         "s|tbl|campus_events.abbildung",
         "n|tbl|campus_events.abbildung",
@@ -51,17 +36,11 @@
         "n|type|campus_events.abbildung",
         "n|rel|campus_events.abbildung_pkey"
       ],
-      "reads": [
-        "n|sch|campus_events"
-      ]
+      "reads": ["n|sch|campus_events"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "campus_events",
-        "titel"
-      ],
+      "statementTarget": ["table", "campus_events", "titel"],
       "writes": [
         "s|tbl|campus_events.titel",
         "n|tbl|campus_events.titel",
@@ -71,17 +50,11 @@
         "n|rel|campus_events.titel_pkey",
         "n|rel|campus_events.titel_veranstaltung_id_key"
       ],
-      "reads": [
-        "n|sch|campus_events"
-      ]
+      "reads": ["n|sch|campus_events"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "campus_events",
-        "veranstaltung"
-      ],
+      "statementTarget": ["table", "campus_events", "veranstaltung"],
       "writes": [
         "s|tbl|campus_events.veranstaltung",
         "n|tbl|campus_events.veranstaltung",
@@ -91,18 +64,11 @@
         "n|rel|campus_events.veranstaltung_pkey",
         "n|rel|campus_events.veranstaltung_veranstaltungsnummer_key"
       ],
-      "reads": [
-        "n|sch|campus_events",
-        "n|enum|campus_events.Veranstaltungsart"
-      ]
+      "reads": ["n|sch|campus_events", "n|enum|campus_events.Veranstaltungsart"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "campus_events",
-        "veranstaltungsdatei"
-      ],
+      "statementTarget": ["table", "campus_events", "veranstaltungsdatei"],
       "writes": [
         "s|tbl|campus_events.veranstaltungsdatei",
         "n|tbl|campus_events.veranstaltungsdatei",
@@ -112,9 +78,7 @@
         "n|rel|campus_events.veranstaltungsdatei_pkey",
         "n|rel|campus_events.veranstaltungsdatei_veranstaltung_id_key"
       ],
-      "reads": [
-        "n|sch|campus_events"
-      ]
+      "reads": ["n|sch|campus_events"]
     },
     {
       "statementType": "create_index",
@@ -159,11 +123,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "campus_events",
-        "abbildung"
-      ],
+      "statementTarget": ["table", "campus_events", "abbildung"],
       "writes": [
         "s|fk|campus_events.abbildung.abbildung_veranstaltung_id_fkey",
         "n|fk|campus_events.abbildung.abbildung_veranstaltung_id_fkey",
@@ -182,11 +142,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "campus_events",
-        "titel"
-      ],
+      "statementTarget": ["table", "campus_events", "titel"],
       "writes": [
         "s|fk|campus_events.titel.titel_veranstaltung_id_fkey",
         "n|fk|campus_events.titel.titel_veranstaltung_id_fkey",
@@ -205,11 +161,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "campus_events",
-        "veranstaltungsdatei"
-      ],
+      "statementTarget": ["table", "campus_events", "veranstaltungsdatei"],
       "writes": [
         "s|fk|campus_events.veranstaltungsdatei.veranstaltungsdatei_veranstaltung_id_fkey",
         "n|fk|campus_events.veranstaltungsdatei.veranstaltungsdatei_veranstaltung_id_fkey",
@@ -259,12 +211,7 @@
     {
       "schema": "campus_events",
       "name": "Veranstaltungsart",
-      "values": [
-        "VORTRAG",
-        "WORKSHOP",
-        "KULTUR",
-        "KARRIERE"
-      ],
+      "values": ["VORTRAG", "WORKSHOP", "KULTUR", "KARRIERE"],
       "entityType": "enums"
     },
     {
@@ -695,14 +642,10 @@
       "table": "abbildung",
       "name": "abbildung_veranstaltung_id_fkey",
       "nameExplicit": true,
-      "columns": [
-        "veranstaltung_id"
-      ],
+      "columns": ["veranstaltung_id"],
       "schemaTo": "campus_events",
       "tableTo": "veranstaltung",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -712,14 +655,10 @@
       "table": "titel",
       "name": "titel_veranstaltung_id_fkey",
       "nameExplicit": true,
-      "columns": [
-        "veranstaltung_id"
-      ],
+      "columns": ["veranstaltung_id"],
       "schemaTo": "campus_events",
       "tableTo": "veranstaltung",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -729,14 +668,10 @@
       "table": "veranstaltungsdatei",
       "name": "veranstaltungsdatei_veranstaltung_id_fkey",
       "nameExplicit": true,
-      "columns": [
-        "veranstaltung_id"
-      ],
+      "columns": ["veranstaltung_id"],
       "schemaTo": "campus_events",
       "tableTo": "veranstaltung",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -745,9 +680,7 @@
       "schema": "campus_events",
       "table": "abbildung",
       "name": "abbildung_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -755,9 +688,7 @@
       "schema": "campus_events",
       "table": "titel",
       "name": "titel_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -765,9 +696,7 @@
       "schema": "campus_events",
       "table": "veranstaltung",
       "name": "veranstaltung_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -775,9 +704,7 @@
       "schema": "campus_events",
       "table": "veranstaltungsdatei",
       "name": "veranstaltungsdatei_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -786,9 +713,7 @@
       "table": "titel",
       "name": "titel_veranstaltung_id_key",
       "nameExplicit": true,
-      "columns": [
-        "veranstaltung_id"
-      ],
+      "columns": ["veranstaltung_id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -797,9 +722,7 @@
       "table": "veranstaltung",
       "name": "veranstaltung_veranstaltungsnummer_key",
       "nameExplicit": true,
-      "columns": [
-        "veranstaltungsnummer"
-      ],
+      "columns": ["veranstaltungsnummer"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -808,9 +731,7 @@
       "table": "veranstaltungsdatei",
       "name": "veranstaltungsdatei_veranstaltung_id_key",
       "nameExplicit": true,
-      "columns": [
-        "veranstaltung_id"
-      ],
+      "columns": ["veranstaltung_id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
