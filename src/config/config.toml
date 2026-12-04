@@ -27,14 +27,14 @@ allowHTTP1 = true
 populate = false
 
 [keycloak]
-#https = true
+https = true
 host = "localhost"
 port = 8843
-#realm = "javascript"
+realm = "campus-events"
 # siehe Keycloak Menuepunkt "Clients" > Tab "Clients list" > Spalte "Client ID"
-#clientId = "javascript-client"
+clientId = "campus-events-api-client"
 #clientSecret = <CLIENT_SECRET in .env>
-#audience = ["account"]
+audience = ["account"]
 
 [mail]
 #enabled = false
