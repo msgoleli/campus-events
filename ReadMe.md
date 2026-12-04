@@ -22,10 +22,14 @@ Voraussetzungen: Node.js gemäß `package.json`, pnpm, Docker und Docker Compose
 pnpm install
 pnpm db:generate
 pnpm exec prisma7 migrate deploy
+pnpm db:seed
+pnpm auth:provision
 pnpm dev:ts
 ```
 
-Die lokale Datenbank und Keycloak werden über die Compose-Dateien in `extras/compose` betrieben. Die Einrichtung der Datenbank, Beispieldaten und Testrollen wird im Projekthandbuch beschrieben.
+Die lokale Datenbank und Keycloak werden über die Compose-Dateien in `extras/compose` betrieben. Lege in `.env` neben den beiden Datenbank-URLs diese lokalen Werte an: `CLIENT_SECRET`, `KEYCLOAK_ADMIN_USERNAME`, `KEYCLOAK_ADMIN_PASSWORD`, `CAMPUS_ADMIN_PASSWORD` und `CAMPUS_USER_PASSWORD`. `CLIENT_SECRET` muss 86 Zeichen lang sein und mit dem Keycloak-Client übereinstimmen. `pnpm auth:provision` richtet den Realm, den Client, Rollen und Testkonten ein. `pnpm db:seed` ersetzt vorhandene Veranstaltungsdaten durch die zehn Beispieldatensätze.
+
+In Bruno wählst du die lokale Umgebung `campus-events-admin` oder `campus-events-user`. Diese Dateien liegen nur lokal und werden nicht versioniert. Das Admin-Konto erhält die Rolle `admin`, das zweite Konto die Rolle `user`.
 
 Der HTTPS-Server startet auf Port `3000`. REST liegt unter `/rest`, GraphQL unter `/graphql`; `/health/readiness` prüft die Datenbankverbindung.
 
