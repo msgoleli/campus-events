@@ -16,16 +16,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Aufruf:   docker build --tag juergenzimmermann/buch:2026.10.1-hardened .
+# Aufruf:   docker build --tag campus-events-api:2026.12.1-hardened .
 #               ggf. --progress=plain
 #               ggf. --no-cache
 #
 #           Windows:   Get-Content Dockerfile | docker run --rm --interactive hadolint/hadolint:v2.15.1-debian
 #           macOS:     cat Dockerfile | docker run --rm --interactive hadolint/hadolint:v2.15.1-debian
 #
-#           docker debug juergenzimmermann/buch:2026.10.1-hardened
+#           docker debug campus-events-api:2026.12.1-hardened
 #           docker network ls
-#           docker save juergenzimmermann/buch:2026.10.1-hardened > buch.tar
+#           docker save campus-events-api:2026.12.1-hardened > campus-events-api.tar
 
 # https://docs.docker.com/engine/reference/builder/#syntax
 # https://github.com/moby/buildkit/blob/master/frontend/dockerfile/docs/reference.md
@@ -56,7 +56,7 @@ RUN <<EOF
   apt-get upgrade --yes --no-show-upgraded
 
   npm r -g pnpm
-  npm i -g pnpm@12.17.0
+  npm i -g pnpm@12.19.0
 
   # Python evtl. fuer pg notwendig
   # "python3-dev" enthaelt "multiprocessing"
@@ -109,7 +109,7 @@ RUN <<EOF
   ln -s /usr/bin/python3.13 /usr/bin/python
   update-ca-certificates
 
-  npm i -g pnpm@12.17.0
+  npm i -g pnpm@12.19.0
 EOF
 
 WORKDIR /home/node
@@ -142,25 +142,25 @@ WORKDIR /opt/app
 USER ${NODE_UID}:${NODE_GID}
 
 # ADD hat mehr Funktionalitaet als COPY, z.B. auch Download von externen Dateien
-COPY --chown=${NODE_UID}: package.json .env ./
+COPY --chown=${NODE_UID}: package.json ./
 COPY --from=dist --chown=${NODE_UID}: /home/node/dist/src ./dist/src
 COPY --from=dependencies --chown=${NODE_UID}: /home/node/node_modules ./node_modules
 
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=1 \
-  CMD ["sh", "-c", "wget -qO- --no-check-certificate https://localhost:3000/health/readiness/ | grep ok || exit 1"]
+  CMD ["sh", "-c", "wget -qO- http://localhost:3000/health/readiness/ | grep ok || wget -qO- --no-check-certificate https://localhost:3000/health/readiness/ | grep ok || exit 1"]
 
 # Anzeige bei "docker inspect ..."
 # https://specs.opencontainers.org/image-spec/annotations
 # https://spdx.org/licenses
-LABEL org.opencontainers.image.title="buch" \
-  org.opencontainers.image.description="Appserver buch mit 'hardened' Basis-Image Node und Debian 13" \
-  org.opencontainers.image.version="2026.10.1-hardened" \
+LABEL org.opencontainers.image.title="campus-events-api" \
+  org.opencontainers.image.description="Campus Events API mit gehärtetem Node-Basis-Image" \
+  org.opencontainers.image.version="2026.12.1-hardened" \
   org.opencontainers.image.licenses="GPL-3.0-or-later" \
-  org.opencontainers.image.authors="Juergen.Zimmermann@h-ka.de"
+  org.opencontainers.image.authors="Musa <gomu1013@h-ka.de>"
 
   # Bei CMD statt ENTRYPOINT kann das Kommando bei "docker run ..." ueberschrieben werden
   # "Array Syntax" damit auch <Strg>C funktioniert
 
-ENTRYPOINT ["node", "--env-file=.env", "dist/src/index.mjs"]
+ENTRYPOINT ["node", "dist/src/index.mjs"]
