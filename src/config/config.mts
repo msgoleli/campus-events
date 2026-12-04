@@ -52,6 +52,8 @@ const lenKeycloakSecret = 86;
 
 // https://getpino.io
 const logLevels = ['fatal', 'error', 'warn', 'info', 'debug', 'trace'] as const;
+const maxTcpPort = 65_535;
+const defaultPostgresPort = 5432;
 type LogLevel = (typeof logLevels)[number];
 const logLevelEnv = process.env['LOG_LEVEL'];
 let logLevelDefault: LogLevel;
@@ -67,7 +69,7 @@ const ConfigSchema = z.object({
         host: z.string().default(hostname()),
         https: z.boolean().default(true),
         // oxlint-disable-next-line no-magic-numbers
-        port: z.number().int().min(1).max(65535).default(3000),
+        port: z.number().int().min(1).max(maxTcpPort).default(3000),
         keyFile: z.url().default(fileURLToPath(new URL('key.pem', tlsURL))),
         certFile: z.url().default(fileURLToPath(new URL('certificate.crt', tlsURL))),
         allowHTTP1: z.boolean().default(false),
@@ -81,6 +83,7 @@ const ConfigSchema = z.object({
 
     db: z.object({
         ssl: z.boolean().default(true),
+        port: z.number().int().min(1).max(maxTcpPort).default(defaultPostgresPort),
         user: z.string().default('campus_events'),
         database: z.string().default('campus_events'),
         password: z
