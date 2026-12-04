@@ -24,7 +24,7 @@ allowHTTP1 = true
 [db]
 #dbUrl = <DATABASE_URL in .env>
 #dbUrlAdmin = <DATABASE_URL_ADMIN in .env>
-populate = true
+populate = false
 
 [keycloak]
 #https = true
@@ -48,5 +48,5 @@ port = 1025
 dir = "./log"
 #file = "server.log"
 # Auskommentieren fuer Lasttests
-level = "debug"
+level = "info"
 pretty = true
