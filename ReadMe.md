@@ -43,6 +43,8 @@ Der Projektplan liegt unter [docs/projektplan.md](docs/projektplan.md). Die Zeit
 
 GitHub Actions führt bei Pushes auf `main` und bei Pull Requests Oxfmt, Oxlint, TypeScript und die Unit-Tests aus. Die Vitest-Integrationstests verwenden die Fetch API. Für sie müssen API, PostgreSQL und Keycloak lokal laufen; `pnpm test` startet sie zusammen mit den Unit-Tests.
 
+OWASP Dependency-Check lässt sich mit `pnpm dependency-check` starten, wenn die CLI am im Skript konfigurierten lokalen Pfad installiert ist. Ein NVD-API-Schlüssel ist optional und wird über `NVD_API_KEY` aus der Umgebung gelesen.
+
 ## Projektstruktur
 
 ```text
