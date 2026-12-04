@@ -1,8 +1,8 @@
 {
-  "name": "buch",
+  "name": "campus-events-api",
   "version": "2026.10.1",
   "private": true,
-  "description": "Beispiel",
+  "description": "REST- und GraphQL-API für Campus-Veranstaltungen",
   "keywords": [
     "Bun",
     "Drizzle",
@@ -32,7 +32,7 @@
     "pnpm"
   ],
   "license": "GPL-3.0",
-  "author": "Juergen Zimmermann <Juergen.Zimmermann@h-ka.de> (https://www.h-ka.de)",
+  "author": "Musa <gomu1013@h-ka.de>",
   "type": "module",
   "scripts": {
     "start": "node --env-file=.env dist/src/index.mjs",
