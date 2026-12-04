@@ -48,19 +48,19 @@ immer laufen und kann bei Bedarf gestartet und wieder heruntergefahren werden.
 ## Aufruf mit Webbrowser
 
 Mit der URL https://localhost:7070 (siehe Port-Mapping in `compose.yml`) kann
-man von einem Webbrowser auf den Jenkins-Container zugreifen. Der Benutzername
-ist `admin` und das Passwort `Inf und WI.`.
+man von einem Webbrowser auf den Jenkins-Container zugreifen. Die Zugangsdaten
+werden bei der lokalen Jenkins-Einrichtung festgelegt.
 
 ## Job für Jenkins erstellen
 
-Einen _Job_ für Jenkins mit dem Namen _buch_, der täglich um 2 Uhr ausgeführt
+Einen _Job_ für Jenkins mit dem Namen _campus-events_, der täglich um 2 Uhr ausgeführt
 wird und nach einem Push in GitHub 5 Minuten wartet, kann folgendermaßen erstellt
 werden:
 
 ```txt
     "Create a job" anklicken
     Geben Sie einen Element-Namen an
-        buch
+        campus-events
         "Pipeline" auswählen
         OK anklicken
     Beschreibung
