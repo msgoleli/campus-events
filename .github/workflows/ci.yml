@@ -51,7 +51,7 @@ jobs:
         run: pnpm lint
 
       - name: Type-check
-        run: pnpm exec tsc --noEmit
+        run: pnpm tsc
 
       - name: Run unit tests
         run: pnpm exec vitest run --project unit
