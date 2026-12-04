@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { AxiosHeaders, type AxiosResponse, HttpStatusCode } from 'axios';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { BEARER, LOCATION } from '../constants.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type VeranstaltungNeuType } from '../../../src/veranstaltung/router/veranstaltung-validation.mts';
@@ -63,7 +63,9 @@ const neuesVeranstaltungInvalid: Record<string, unknown> = {
         untertitel: 'Untertitelinvalid',
     },
 };
-const neuesVeranstaltungVeranstaltungsnummerExistiert: Omit<VeranstaltungNeuType, 'datum'> & { datum: string } = {
+const neuesVeranstaltungVeranstaltungsnummerExistiert: Omit<VeranstaltungNeuType, 'datum'> & {
+    datum: string;
+} = {
     veranstaltungsnummer: 'CAMP-2026-001',
     bewertung: 1,
     art: 'VORTRAG',
@@ -93,8 +95,8 @@ describe('POST /rest', () => {
 
     test('Neues Veranstaltung', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
         const response = await client.post('', neuesVeranstaltung, { headers });
@@ -121,8 +123,8 @@ describe('POST /rest', () => {
 
     test('Neues Veranstaltung mit ungueltigen Daten', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         const expectedPaths = [
             'veranstaltungsnummer',
@@ -136,7 +138,7 @@ describe('POST /rest', () => {
         ];
 
         // when
-        const { data, status }: AxiosResponse<ProblemDetails> = await client.post(
+        const { data, status }: FetchResponse<ProblemDetails> = await client.post(
             '',
             neuesVeranstaltungInvalid,
             { headers },
@@ -157,11 +159,11 @@ describe('POST /rest', () => {
 
     test('Neues Veranstaltung, aber die Veranstaltungsnummer existiert bereits', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const { data, status }: AxiosResponse<ProblemDetails> = await client.post(
+        const { data, status }: FetchResponse<ProblemDetails> = await client.post(
             '',
             neuesVeranstaltungVeranstaltungsnummerExistiert,
             { headers },
@@ -182,8 +184,8 @@ describe('POST /rest', () => {
 
     test.concurrent('Neues Veranstaltung, aber mit falschem Token', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} FALSCHER_TOKEN`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} FALSCHER_TOKEN`);
 
         // when
         const { status } = await client.post('', neuesVeranstaltung, { headers });

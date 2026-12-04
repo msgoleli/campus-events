@@ -16,21 +16,16 @@
 // https://vitest.dev/config/#globalsetup
 
 import { BEARER, baseURL } from './constants.mjs';
-import axios, { AxiosHeaders, type AxiosResponse } from 'axios';
+import { createFetchClient } from './fetch-client.mjs';
 import { getToken } from './rest/token.mjs';
 
-// "Accept: APPLICATION_JSON" ist default https://axios.rest/pages/advanced/request-config.html#headers
-const client = axios.create({
-    baseURL: `${baseURL}/dev/db_populate`,
-    httpVersion: 2,
-    validateStatus: () => true,
-});
+const client = createFetchClient(`${baseURL}/dev/db_populate`, { accept: 'application/json' });
 
 const dbPopulate = async (token: string) => {
-    const headers = new AxiosHeaders();
-    headers.setAuthorization(`${BEARER} ${token}`);
+    const headers = new Headers();
+    headers.set('Authorization', `${BEARER} ${token}`);
 
-    const { data }: AxiosResponse<{ db_populate: string }> = await client.query('', undefined, {
+    const { data } = await client.query<{ db_populate: string }>('', undefined, {
         headers,
     });
 

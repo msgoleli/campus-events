@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { AxiosHeaders, type AxiosResponse, HttpStatusCode } from 'axios';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { BEARER, CONTENT_TYPE } from '../constants.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type ErrorsType } from './query.test.mts';
@@ -90,11 +90,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<CreateSuccessType> = await client.post('', mutation, {
+        const response: FetchResponse<CreateSuccessType> = await client.post('', mutation, {
             headers,
         });
 
@@ -145,12 +145,20 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const expectedPaths = ['veranstaltungsnummer', 'bewertung', 'eintrittspreis', 'rabatt', 'datum', 'homepage', 'titel'];
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const expectedPaths = [
+            'veranstaltungsnummer',
+            'bewertung',
+            'eintrittspreis',
+            'rabatt',
+            'datum',
+            'homepage',
+            'titel',
+        ];
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<CreateErrorsType> = await client.post('', mutation, {
+        const response: FetchResponse<CreateErrorsType> = await client.post('', mutation, {
             headers,
         });
 
@@ -206,11 +214,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<UpdateSuccessType> = await client.post('', mutation, {
+        const response: FetchResponse<UpdateSuccessType> = await client.post('', mutation, {
             headers,
         });
 
@@ -257,12 +265,19 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const expectedPaths = ['veranstaltungsnummer', 'bewertung', 'eintrittspreis', 'rabatt', 'datum', 'homepage'];
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const expectedPaths = [
+            'veranstaltungsnummer',
+            'bewertung',
+            'eintrittspreis',
+            'rabatt',
+            'datum',
+            'homepage',
+        ];
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<UpdateErrorsType> = await client.post('', mutation, {
+        const response: FetchResponse<UpdateErrorsType> = await client.post('', mutation, {
             headers,
         });
 
@@ -316,11 +331,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<UpdateErrorsType> = await client.post('', mutation, {
+        const response: FetchResponse<UpdateErrorsType> = await client.post('', mutation, {
             headers,
         });
 
@@ -360,11 +375,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const response: AxiosResponse<DeleteSuccessType> = await client.post('', mutation, {
+        const response: FetchResponse<DeleteSuccessType> = await client.post('', mutation, {
             headers,
         });
 
@@ -393,11 +408,11 @@ describe('GraphQL Mutations', () => {
                 }
             `,
         };
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${tokenUser}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${tokenUser}`);
 
         // when
-        const response: AxiosResponse<DeleteErrorsType> = await client.post('', mutation, {
+        const response: FetchResponse<DeleteErrorsType> = await client.post('', mutation, {
             headers,
         });
 

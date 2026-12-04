@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { AxiosHeaders, type AxiosResponse, HttpStatusCode } from 'axios';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { BEARER, IF_MATCH } from '../constants.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type VeranstaltungUpdateType } from '../../../src/veranstaltung/router/veranstaltung-validation.mts';
@@ -80,12 +80,14 @@ describe('PUT /rest/:id', () => {
 
     test('Vorhandenes Veranstaltung aendern', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
         headers.set(IF_MATCH, '"0"');
 
         // when
-        const { status } = await client.put(`/${idVorhanden}`, geaendertesVeranstaltung, { headers });
+        const { status } = await client.put(`/${idVorhanden}`, geaendertesVeranstaltung, {
+            headers,
+        });
 
         // then
         expect(status).toBe(HttpStatusCode.NoContent);
@@ -93,12 +95,14 @@ describe('PUT /rest/:id', () => {
 
     test('Nicht-vorhandenes Veranstaltung aendern', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
         headers.set(IF_MATCH, '"0"');
 
         // when
-        const { status } = await client.put(`/${idNichtVorhanden}`, geaendertesVeranstaltung, { headers });
+        const { status } = await client.put(`/${idNichtVorhanden}`, geaendertesVeranstaltung, {
+            headers,
+        });
 
         // then
         expect(status).toBe(HttpStatusCode.NotFound);
@@ -106,13 +110,21 @@ describe('PUT /rest/:id', () => {
 
     test('Vorhandenes Veranstaltung aendern, aber mit ungueltigen Daten', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
         headers.set(IF_MATCH, '"0"');
-        const expectedPaths = ['veranstaltungsnummer', 'bewertung', 'art', 'eintrittspreis', 'rabatt', 'datum', 'homepage'];
+        const expectedPaths = [
+            'veranstaltungsnummer',
+            'bewertung',
+            'art',
+            'eintrittspreis',
+            'rabatt',
+            'datum',
+            'homepage',
+        ];
 
         // when
-        const { data, status }: AxiosResponse<ProblemDetails> = await client.put(
+        const { data, status }: FetchResponse<ProblemDetails> = await client.put(
             `/${idVorhanden}`,
             geaendertesVeranstaltungInvalid,
             {
@@ -135,11 +147,11 @@ describe('PUT /rest/:id', () => {
 
     test('Vorhandenes Veranstaltung aendern, aber ohne Versionsnummer', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
-        const { data, status }: AxiosResponse<ProblemDetails> = await client.put(
+        const { data, status }: FetchResponse<ProblemDetails> = await client.put(
             `/${idVorhanden}`,
             geaendertesVeranstaltung,
             {
@@ -158,12 +170,12 @@ describe('PUT /rest/:id', () => {
 
     test('Vorhandenes Veranstaltung aendern, aber mit alter Versionsnummer', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
         headers.set(IF_MATCH, '"-1"');
 
         // when
-        const { data, status }: AxiosResponse<ProblemDetails> = await client.put(
+        const { data, status }: FetchResponse<ProblemDetails> = await client.put(
             `/${idVorhanden}`,
             veraltesVeranstaltung,
             {
@@ -182,7 +194,7 @@ describe('PUT /rest/:id', () => {
 
     test('Vorhandenes Veranstaltung aendern, aber ohne Token', async () => {
         // given
-        const headers = new AxiosHeaders();
+        const headers = new Headers();
         headers.set(IF_MATCH, '"0"');
 
         // when
@@ -196,8 +208,8 @@ describe('PUT /rest/:id', () => {
 
     test('Vorhandenes Veranstaltung aendern, aber mit falschem Token', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} FALSCHER_TOKEN`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} FALSCHER_TOKEN`);
         headers.set(IF_MATCH, '"0"');
 
         // when

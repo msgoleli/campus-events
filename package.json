@@ -105,7 +105,6 @@
     "@vitest/coverage-istanbul": "5.1.0-beta.1",
     "@vitest/ui": "5.1.0-beta.1",
     "asciidoctor-kroki": "2.0.0",
-    "axios": "1.21.0",
     "globals": "17.14.0",
     "leasot": "14.4.0",
     "oxfmt": "0.75.0",

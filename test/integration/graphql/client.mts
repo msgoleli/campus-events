@@ -14,12 +14,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import { GRAPHQL_RESPONSE_JSON, graphqlURL } from '../constants.mts';
-import axios from 'axios';
+import { createFetchClient } from '../fetch-client.mts';
 
-// "Accept: APPLICATION_JSON" ist default https://axios.rest/pages/advanced/request-config.html#headers
-export const client = axios.create({
-    baseURL: graphqlURL,
-    headers: { Accept: GRAPHQL_RESPONSE_JSON },
-    httpVersion: 2,
-    validateStatus: () => true,
-});
+export const client = createFetchClient(graphqlURL, { accept: GRAPHQL_RESPONSE_JSON });

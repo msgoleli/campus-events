@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { type AxiosResponse, HttpStatusCode } from 'axios';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { Veranstaltungsart, type Prisma } from '../../../src/generated/prisma/client.ts';
 import { describe, expect, test } from 'vitest';
 import { CONTENT_TYPE } from '../constants.mts';
@@ -31,7 +31,10 @@ export type VeranstaltungDTO = Omit<
 >;
 
 type VeranstaltungSuccessType = { data: { veranstaltung: VeranstaltungDTO }; errors?: undefined };
-type VeranstaltungenSuccessType = { data: { veranstaltungen: VeranstaltungDTO[] }; errors?: undefined };
+type VeranstaltungenSuccessType = {
+    data: { veranstaltungen: VeranstaltungDTO[] };
+    errors?: undefined;
+};
 
 export type ErrorsType = {
     message: string;
@@ -82,7 +85,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<VeranstaltungSuccessType> = await client.post('', query);
+        const response: FetchResponse<VeranstaltungSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -121,7 +124,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<VeranstaltungErrorsType> = await client.post('', query);
+        const response: FetchResponse<VeranstaltungErrorsType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -161,7 +164,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
+        const response: FetchResponse<VeranstaltungenSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -208,7 +211,7 @@ describe('GraphQL Queries', () => {
             };
 
             // when
-            const response: AxiosResponse<VeranstaltungenErrorsType> = await client.post('', query);
+            const response: FetchResponse<VeranstaltungenErrorsType> = await client.post('', query);
 
             // then
             const { data, status } = response;
@@ -232,10 +235,12 @@ describe('GraphQL Queries', () => {
         },
     );
 
-    test.concurrent.each(veranstaltungsnummers)('Veranstaltung zu Veranstaltungsnummer %s', async (veranstaltungsnummerExpected) => {
-        // given
-        const query: GraphQLQuery = {
-            query: `
+    test.concurrent.each(veranstaltungsnummers)(
+        'Veranstaltung zu Veranstaltungsnummer %s',
+        async (veranstaltungsnummerExpected) => {
+            // given
+            const query: GraphQLQuery = {
+                query: `
                     {
                         veranstaltungen(input: {
                             veranstaltungsnummer: "${veranstaltungsnummerExpected}"
@@ -247,42 +252,48 @@ describe('GraphQL Queries', () => {
                         }
                     }
                 `,
-        };
+            };
 
-        // when
-        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
+            // when
+            const response: FetchResponse<VeranstaltungenSuccessType> = await client.post(
+                '',
+                query,
+            );
 
-        // then
-        const { data, status } = response;
+            // then
+            const { data, status } = response;
 
-        expect(status).toBe(HttpStatusCode.Ok);
-        expect(response.headers[CONTENT_TYPE]).toMatch(/application\/graphql-response\+json/iu);
+            expect(status).toBe(HttpStatusCode.Ok);
+            expect(response.headers[CONTENT_TYPE]).toMatch(/application\/graphql-response\+json/iu);
 
-        const { errors } = data;
+            const { errors } = data;
 
-        expect(errors).toBeUndefined();
+            expect(errors).toBeUndefined();
 
-        const graphQlData = data.data;
+            const graphQlData = data.data;
 
-        expect(graphQlData).toBeDefined();
+            expect(graphQlData).toBeDefined();
 
-        const { veranstaltungen } = graphQlData;
+            const { veranstaltungen } = graphQlData;
 
-        expect(veranstaltungen).not.toHaveLength(0);
-        expect(veranstaltungen).toHaveLength(1);
+            expect(veranstaltungen).not.toHaveLength(0);
+            expect(veranstaltungen).toHaveLength(1);
 
-        const [veranstaltung] = veranstaltungen;
-        const { titel, veranstaltungsnummer } = veranstaltung!;
+            const [veranstaltung] = veranstaltungen;
+            const { titel, veranstaltungsnummer } = veranstaltung!;
 
-        expect(veranstaltungsnummer).toBe(veranstaltungsnummerExpected);
-        expect(titel?.titel).toBeDefined();
-    });
+            expect(veranstaltungsnummer).toBe(veranstaltungsnummerExpected);
+            expect(titel?.titel).toBeDefined();
+        },
+    );
 
-    test.concurrent.each(bewertungMin)('Veranstaltungen mit Mindest-"bewertung" %i', async (bewertungExpected) => {
-        // given
-        const teilTitel = 'a';
-        const query: GraphQLQuery = {
-            query: `
+    test.concurrent.each(bewertungMin)(
+        'Veranstaltungen mit Mindest-"bewertung" %i',
+        async (bewertungExpected) => {
+            // given
+            const teilTitel = 'a';
+            const query: GraphQLQuery = {
+                query: `
                     {
                         veranstaltungen(input: {
                             bewertung: ${bewertungExpected},
@@ -295,36 +306,42 @@ describe('GraphQL Queries', () => {
                         }
                     }
                 `,
-        };
+            };
 
-        // when
-        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
+            // when
+            const response: FetchResponse<VeranstaltungenSuccessType> = await client.post(
+                '',
+                query,
+            );
 
-        // then
-        const { data, status } = response;
+            // then
+            const { data, status } = response;
 
-        expect(status).toBe(HttpStatusCode.Ok);
-        expect(response.headers[CONTENT_TYPE]).toMatch(/application\/graphql-response\+json/iu);
+            expect(status).toBe(HttpStatusCode.Ok);
+            expect(response.headers[CONTENT_TYPE]).toMatch(/application\/graphql-response\+json/iu);
 
-        const { errors } = data;
+            const { errors } = data;
 
-        expect(errors).toBeUndefined();
+            expect(errors).toBeUndefined();
 
-        const graphQlData = data.data;
+            const graphQlData = data.data;
 
-        expect(graphQlData).toBeDefined();
+            expect(graphQlData).toBeDefined();
 
-        const { veranstaltungen } = graphQlData;
+            const { veranstaltungen } = graphQlData;
 
-        expect(veranstaltungen).not.toHaveLength(0);
+            expect(veranstaltungen).not.toHaveLength(0);
 
-        veranstaltungen.forEach((veranstaltung) => {
-            const { bewertung, titel } = veranstaltung;
+            veranstaltungen.forEach((veranstaltung) => {
+                const { bewertung, titel } = veranstaltung;
 
-            expect(bewertung).toBeGreaterThanOrEqual(bewertungExpected);
-            expect(titel?.titel?.toLowerCase()).toStrictEqual(expect.stringContaining(teilTitel));
-        });
-    });
+                expect(bewertung).toBeGreaterThanOrEqual(bewertungExpected);
+                expect(titel?.titel?.toLowerCase()).toStrictEqual(
+                    expect.stringContaining(teilTitel),
+                );
+            });
+        },
+    );
 
     test.concurrent('Kein Veranstaltung zu nicht-vorhandenem "bewertung"', async () => {
         // given
@@ -343,7 +360,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<VeranstaltungenErrorsType> = await client.post('', query);
+        const response: FetchResponse<VeranstaltungenErrorsType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -385,7 +402,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
+        const response: FetchResponse<VeranstaltungenSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -431,7 +448,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<VeranstaltungenErrorsType> = await client.post('', query);
+        const response: FetchResponse<VeranstaltungenErrorsType> = await client.post('', query);
 
         // then
         const { data, status } = response;
@@ -469,7 +486,7 @@ describe('GraphQL Queries', () => {
         };
 
         // when
-        const response: AxiosResponse<VeranstaltungenSuccessType> = await client.post('', query);
+        const response: FetchResponse<VeranstaltungenSuccessType> = await client.post('', query);
 
         // then
         const { data, status } = response;

@@ -13,17 +13,12 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import axios, { type AxiosResponse } from 'axios';
+import { createFetchClient, type FetchResponse } from '../fetch-client.mts';
 import { baseURL, tokenPath } from '../constants.mts';
 
 const tokenURL = `${baseURL}${tokenPath}`;
 
-// "Accept: APPLICATION_JSON" ist default https://axios.rest/pages/advanced/request-config.html#headers
-const client = axios.create({
-    baseURL: tokenURL,
-    httpVersion: 2,
-    validateStatus: () => true,
-});
+const client = createFetchClient(tokenURL, { accept: 'application/json' });
 
 export const getToken = async (username: string, password: string) => {
     const body = {
@@ -31,7 +26,7 @@ export const getToken = async (username: string, password: string) => {
         password,
     };
 
-    const { data, status }: AxiosResponse<{ access_token: string }> = await client.query('', body);
+    const { data, status }: FetchResponse<{ access_token: string }> = await client.query('', body);
 
     if (
         status !== 200 ||

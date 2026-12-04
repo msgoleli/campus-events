@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { type AxiosResponse, HttpStatusCode } from 'axios';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { CONTENT_TYPE, restURL } from '../constants.mts';
 import { describe, expect, test } from 'vitest';
 import { type Veranstaltung } from '../../../src/generated/prisma/client.ts';
@@ -51,7 +51,8 @@ describe('GET /rest', () => {
     test.concurrent('Alle Veranstaltungen', async () => {
         // given
         // when
-        const { data, headers, status }: AxiosResponse<Page<VeranstaltungType>> = await client.get('');
+        const { data, headers, status }: FetchResponse<Page<VeranstaltungType>> =
+            await client.get('');
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
@@ -70,7 +71,7 @@ describe('GET /rest', () => {
         const url = `${restURL}?${params}`;
 
         // when
-        const { data, headers, status }: AxiosResponse<Page<VeranstaltungMitTitelType>> =
+        const { data, headers, status }: FetchResponse<Page<VeranstaltungMitTitelType>> =
             await client.get(url);
 
         // then
@@ -102,89 +103,105 @@ describe('GET /rest', () => {
         },
     );
 
-    test.concurrent.each(veranstaltungsnummers)('Veranstaltung mit Veranstaltungsnummer %s suchen', async (veranstaltungsnummer) => {
-        // given
-        const params = new URLSearchParams({ veranstaltungsnummer });
-        const url = `${restURL}?${params}`;
+    test.concurrent.each(veranstaltungsnummers)(
+        'Veranstaltung mit Veranstaltungsnummer %s suchen',
+        async (veranstaltungsnummer) => {
+            // given
+            const params = new URLSearchParams({ veranstaltungsnummer });
+            const url = `${restURL}?${params}`;
 
-        // when
-        const { data, headers, status }: AxiosResponse<Page<VeranstaltungType>> = await client.get(url);
+            // when
+            const { data, headers, status }: FetchResponse<Page<VeranstaltungType>> =
+                await client.get(url);
 
-        // then
-        expect(status).toBe(HttpStatusCode.Ok);
-        expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
+            // then
+            expect(status).toBe(HttpStatusCode.Ok);
+            expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
-        expect(data).toBeDefined();
+            expect(data).toBeDefined();
 
-        // 1 Veranstaltung mit der Veranstaltungsnummer
-        const veranstaltungen = data.content;
+            // 1 Veranstaltung mit der Veranstaltungsnummer
+            const veranstaltungen = data.content;
 
-        expect(veranstaltungen).toHaveLength(1);
+            expect(veranstaltungen).toHaveLength(1);
 
-        const [veranstaltung] = veranstaltungen;
-        const veranstaltungsnummerFound = veranstaltung?.veranstaltungsnummer;
+            const [veranstaltung] = veranstaltungen;
+            const veranstaltungsnummerFound = veranstaltung?.veranstaltungsnummer;
 
-        expect(veranstaltungsnummerFound).toBe(veranstaltungsnummer);
-    });
+            expect(veranstaltungsnummerFound).toBe(veranstaltungsnummer);
+        },
+    );
 
-    test.concurrent.each(bewertungMin)('Veranstaltungen mit Mindest-"bewertung" %i suchen', async (bewertung) => {
-        // given
-        const params = new URLSearchParams({ bewertung: bewertung.toString() });
-        const url = `${restURL}?${params}`;
+    test.concurrent.each(bewertungMin)(
+        'Veranstaltungen mit Mindest-"bewertung" %i suchen',
+        async (bewertung) => {
+            // given
+            const params = new URLSearchParams({ bewertung: bewertung.toString() });
+            const url = `${restURL}?${params}`;
 
-        // when
-        const { data, headers, status }: AxiosResponse<Page<VeranstaltungType>> = await client.get(url);
+            // when
+            const { data, headers, status }: FetchResponse<Page<VeranstaltungType>> =
+                await client.get(url);
 
-        // then
-        expect(status).toBe(HttpStatusCode.Ok);
-        expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
+            // then
+            expect(status).toBe(HttpStatusCode.Ok);
+            expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
-        // Jedes Veranstaltung hat eine Bewertung >= bewertung
-        data.content
-            .map((veranstaltung) => veranstaltung.bewertung)
-            .forEach((rat) => expect(rat).toBeGreaterThanOrEqual(bewertung));
-    });
+            // Jedes Veranstaltung hat eine Bewertung >= bewertung
+            data.content
+                .map((veranstaltung) => veranstaltung.bewertung)
+                .forEach((rat) => expect(rat).toBeGreaterThanOrEqual(bewertung));
+        },
+    );
 
-    test.concurrent.each(eintrittspreisMax)('Veranstaltungen mit max. Preis %d suchen', async (eintrittspreis) => {
-        // given
-        const params = new URLSearchParams({ eintrittspreis: eintrittspreis.toString() });
-        const url = `${restURL}?${params}`;
+    test.concurrent.each(eintrittspreisMax)(
+        'Veranstaltungen mit max. Preis %d suchen',
+        async (eintrittspreis) => {
+            // given
+            const params = new URLSearchParams({ eintrittspreis: eintrittspreis.toString() });
+            const url = `${restURL}?${params}`;
 
-        // when
-        const { data, status, headers }: AxiosResponse<Page<VeranstaltungType>> = await client.get(url);
+            // when
+            const { data, status, headers }: FetchResponse<Page<VeranstaltungType>> =
+                await client.get(url);
 
-        // then
-        expect(status).toBe(HttpStatusCode.Ok);
-        expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
+            // then
+            expect(status).toBe(HttpStatusCode.Ok);
+            expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
-        // Jedes Veranstaltung hat einen Preis <= eintrittspreis
-        data.content
-            .map((veranstaltung) => veranstaltung?.eintrittspreis ?? 0)
-            .forEach((pr) => expect(Number(pr)).toBeLessThanOrEqual(eintrittspreis));
-    });
+            // Jedes Veranstaltung hat einen Preis <= eintrittspreis
+            data.content
+                .map((veranstaltung) => veranstaltung?.eintrittspreis ?? 0)
+                .forEach((pr) => expect(Number(pr)).toBeLessThanOrEqual(eintrittspreis));
+        },
+    );
 
-    test.concurrent.each(schlagwoerter)('Mind. 1 Veranstaltung mit Schlagwort %s', async (schlagwort) => {
-        // given
-        const params = new URLSearchParams({ [schlagwort]: 'true' });
-        const url = `${restURL}?${params}`;
+    test.concurrent.each(schlagwoerter)(
+        'Mind. 1 Veranstaltung mit Schlagwort %s',
+        async (schlagwort) => {
+            // given
+            const params = new URLSearchParams({ [schlagwort]: 'true' });
+            const url = `${restURL}?${params}`;
 
-        // when
-        const { data, status, headers }: AxiosResponse<Page<VeranstaltungType>> = await client.get(url);
+            // when
+            const { data, status, headers }: FetchResponse<Page<VeranstaltungType>> =
+                await client.get(url);
 
-        // then
-        expect(status).toBe(HttpStatusCode.Ok);
-        expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
+            // then
+            expect(status).toBe(HttpStatusCode.Ok);
+            expect(headers[CONTENT_TYPE]).toMatch(/json/iu);
 
-        // JSON-Array mit mind. 1 JSON-Objekt
-        expect(data).toBeDefined();
+            // JSON-Array mit mind. 1 JSON-Objekt
+            expect(data).toBeDefined();
 
-        // Jedes Veranstaltung hat im Array der Schlagwoerter z.B. "campus"
-        data.content
-            .map((veranstaltung) => veranstaltung.schlagwoerter)
-            .forEach((sw) =>
-                expect(sw).toStrictEqual(expect.arrayContaining([schlagwort.toUpperCase()])),
-            );
-    });
+            // Jedes Veranstaltung hat im Array der Schlagwoerter z.B. "campus"
+            data.content
+                .map((veranstaltung) => veranstaltung.schlagwoerter)
+                .forEach((sw) =>
+                    expect(sw).toStrictEqual(expect.arrayContaining([schlagwort.toUpperCase()])),
+                );
+        },
+    );
 
     test.concurrent.each(schlagwoerterNichtVorhanden)(
         'Keine Veranstaltungen zu einem nicht vorhandenen Schlagwort',

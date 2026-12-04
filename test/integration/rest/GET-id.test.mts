@@ -25,11 +25,7 @@
 // https://undici.nodejs.org (undici = 11 auf italienisch)
 // https://fetch.spec.whatwg.org
 
-// Alternativen:
-//    axios       https://axios-http.com
-//    got         https://github.com/sindresorhus/got
-
-import { type AxiosResponse, HttpStatusCode } from 'axios';
+import { type FetchResponse, HttpStatusCode } from '../fetch-client.mts';
 import { CONTENT_TYPE, IF_NONE_MATCH } from '../constants.mts';
 import { describe, expect, test } from 'vitest';
 import { client } from './client.mts';
@@ -52,7 +48,7 @@ describe('GET /rest/:id', () => {
     test.concurrent.each(ids)('Veranstaltung zu vorhandener ID %i', async (id) => {
         // given
         // when
-        const { data, headers, request, status }: AxiosResponse<{ id: number }> = await client.get(
+        const { data, headers, request, status }: FetchResponse<{ id: number }> = await client.get(
             `/${id}`,
         );
 

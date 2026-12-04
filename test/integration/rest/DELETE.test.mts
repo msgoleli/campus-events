@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import { AxiosHeaders, HttpStatusCode } from 'axios';
+import { HttpStatusCode } from '../fetch-client.mts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { BEARER } from '../constants.mts';
 import { client } from './client.mts';
@@ -39,8 +39,8 @@ describe('DELETE /rest', () => {
 
     test.concurrent('Vorhandenes Veranstaltung loeschen', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${token}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${token}`);
 
         // when
         const { status } = await client.delete(`/${id}`, { headers });
@@ -60,8 +60,8 @@ describe('DELETE /rest', () => {
 
     test.concurrent('Veranstaltung loeschen, aber mit falschem Token', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} FALSCHER_TOKEN`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} FALSCHER_TOKEN`);
 
         // when
         const { status } = await client.delete(`/${id}`, { headers });
@@ -72,8 +72,8 @@ describe('DELETE /rest', () => {
 
     test.concurrent('Vorhandenes Veranstaltung als "user" loeschen', async () => {
         // given
-        const headers = new AxiosHeaders();
-        headers.setAuthorization(`${BEARER} ${tokenUser}`);
+        const headers = new Headers();
+        headers.set('Authorization', `${BEARER} ${tokenUser}`);
 
         // when
         const { status } = await client.delete(`/60`, { headers });

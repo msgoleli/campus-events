@@ -15,7 +15,7 @@
 
 // https://vitest.dev/config/#globalsetup
 
-import { type AxiosResponse } from 'axios';
+import { type FetchResponse } from '../fetch-client.mts';
 import { type GraphQLQuery } from './graphql.mts';
 import { client } from './client.mts';
 
@@ -36,7 +36,7 @@ export const getToken = async (username: string, password: string): Promise<stri
     // when
     const {
         data,
-    }: AxiosResponse<{
+    }: FetchResponse<{
         data: { token: { access_token: string } };
     }> = await client.post('', query);
 
