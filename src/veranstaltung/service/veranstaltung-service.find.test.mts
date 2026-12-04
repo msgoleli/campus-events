@@ -49,7 +49,7 @@ vi.mock(import('../../config/prisma-client.mts'), () => {
 const paramsAlle = [undefined, {}];
 
 const titel = 'Titel';
-const veranstaltungsnummer = '978-0-007-00644-1';
+const veranstaltungsnummer = 'CAMP-2026-001';
 const art = 'WORKSHOP';
 const bewertung = 1;
 const eintrittspreisNumber = 1.1;

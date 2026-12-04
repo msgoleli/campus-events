@@ -46,7 +46,7 @@ const datum = '2026-05-05';
 const veranstaltung: Readonly<VeranstaltungMitTitelUndAbbildungen> = {
     id,
     version: 0,
-    veranstaltungsnummer: '978-3-824-40481-0',
+    veranstaltungsnummer: 'CAMP-2026-050',
     bewertung: 1,
     art: Veranstaltungsart.WORKSHOP,
     eintrittspreis: new Prisma.Decimal(55.5),

@@ -54,7 +54,7 @@ vi.mock(import('nodemailer'), () => {
 });
 
 const veranstaltung: VeranstaltungCreate = {
-    veranstaltungsnummer: '978-0-007-00644-1',
+    veranstaltungsnummer: 'CAMP-2026-001',
     bewertung: 1,
     art: Veranstaltungsart.WORKSHOP,
     eintrittspreis: new Prisma.Decimal(1.1),

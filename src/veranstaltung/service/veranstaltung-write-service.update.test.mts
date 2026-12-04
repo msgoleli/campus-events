@@ -41,7 +41,7 @@ vi.mock(import('../../config/prisma-client.mts'), () => {
 });
 
 const veranstaltung: VeranstaltungUpdate = {
-    veranstaltungsnummer: '978-0-201-63361-0',
+    veranstaltungsnummer: 'CAMP-2026-030',
     bewertung: 5,
     art: Veranstaltungsart.WORKSHOP,
     eintrittspreis: new Prisma.Decimal(3333),
