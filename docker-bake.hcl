@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-# Aufruf:   docker buildx bake [trixie|alpine|bun]
+# Aufruf:   docker buildx bake [api|trixie|alpine|bun]
 
 # Dateiformate: HCL ( = HashiCorp Configuration Language), YAML (wie in Docker Compose) oder JSON
 # HCL ist maechtiger und flexibler als YAML oder JSON.
@@ -22,17 +22,17 @@
 # https://docs.docker.com/build/bake/reference
 
 group "default" {
-  targets = ["hardened"]
-  # targets = ["hardened", "trixie", "alpine", "bun"]
+  targets = ["api"]
+  # targets = ["api", "trixie", "alpine", "bun"]
 }
-target "hardened" {
-  tags = ["docker.io/campus-events-api:2026.12.1-hardened"]
-  #dockerfile = "Dockerfile"
+target "api" {
+  tags = ["campus-events-api:2026.12.1"]
+  dockerfile = "Dockerfile"
   #no-cache = true
 }
 
 target "trixie" {
-  tags = ["docker.io/campus-events-api:2026.12.1-trixie"]
+  tags = ["campus-events-api:2026.12.1-trixie"]
   dockerfile = "Dockerfile.trixie"
 }
 

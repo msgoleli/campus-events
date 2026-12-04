@@ -14,6 +14,10 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 [server]
+host = "0.0.0.0"
+port = 3000
+nodeEnv = "development"
+https = false
 #host = <AUFRUF VON hostname()>
 #port = 3000
 #keyFile = "key.pem"
@@ -22,14 +26,18 @@
 allowHTTP1 = true
 
 [db]
+ssl = false
+port = 5432
+host = "postgres"
 #dbUrl = <DATABASE_URL in .env>
 #dbUrlAdmin = <DATABASE_URL_ADMIN in .env>
 populate = true
 
 [keycloak]
-#https = true
-#host = "keycloak"
-#port = 8443
+https = false
+host = "keycloak"
+port = 8080
+issuerUrl = "http://keycloak:8080/realms/campus-events"
 #realm = "campus-events"
 # siehe Keycloak Menuepunkt "Clients" > Tab "Clients list" > Spalte "Client ID"
 #clientId = "campus-events-api-client"
@@ -45,7 +53,7 @@ port = 1025
 #to = '"Foo Bar" <Foo.Bar@acme.com>'
 
 [log]
-#dir = "/tmp"
+dir = "/tmp"
 #file = "server.log"
 # Auskommentieren fuer Lasttests
 level = "debug"

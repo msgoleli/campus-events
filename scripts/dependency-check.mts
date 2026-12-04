@@ -21,12 +21,12 @@
 //
 // ggf. z.B.    pnpm why hono
 
-import { exec } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { platform } from 'node:os';
+import process from 'node:process';
 import { resolve } from 'node:path';
 
-const nvdApiKey = '47fbc0a4-9240-4fda-9a26-d7d5624c16bf';
-const project = 'buch';
+const project = 'campus-events-api';
 
 let rootDir;
 let baseScript = 'dependency-check';
@@ -46,9 +46,18 @@ const dataPath = resolve(rootDir, 'Zimmermann', 'dependency-check-data');
 const suppressionPath = resolve('scripts', 'dependency-check-suppression.xml');
 const reportPath = '.';
 
-const options = `--nvdApiKey ${nvdApiKey} --project ${project} `.concat(
-    `--scan . --suppression ${suppressionPath} `,
-    `--out ${reportPath} --data ${dataPath} `,
+const options = [
+    ...(process.env['NVD_API_KEY'] ? ['--nvdApiKey', process.env['NVD_API_KEY']] : []),
+    '--project',
+    project,
+    '--scan',
+    '.',
+    '--suppression',
+    suppressionPath,
+    '--out',
+    reportPath,
+    '--data',
+    dataPath,
     // https://jeremylong.github.io/DependencyCheck/dependency-check-cli/arguments.html
     // dependency-check.bat --advancedHelp
     '--nodeAuditSkipDevDependencies ',
@@ -82,13 +91,11 @@ const options = `--nvdApiKey ${nvdApiKey} --project ${project} `.concat(
     '--disableSwiftPackageManagerAnalyzer ',
     '--disableSwiftPackageResolvedAnalyzer ',
     '--disableYarnAudit',
-);
-console.log(`options=${options}`);
-console.log('');
+];
 
 // https://nodejs.org/api/child_process.html#spawning-bat-and-cmd-files-on-windows
 // oxlint-disable-next-line promise/prefer-await-to-callbacks
-exec(`${script} ${options}`, (err, stdout) => {
+execFile(script, options, (err, stdout) => {
     if (err) {
         console.error(err);
         return;

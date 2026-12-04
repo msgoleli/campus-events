@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:19rc1-trixie
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:-p}
+      CAMPUS_DB_PASSWORD: ${DB_PASSWORD:-p}
+      POSTGRES_DB: campus_events
+    ports:
+      - "5433:5432"
+    volumes:
+      - campus_events_pgdata:/var/lib/postgresql/19/docker
+      - ./initdb/01-create-role.sh:/docker-entrypoint-initdb.d/01-create-role.sh:ro
+      - ../postgres/init/campus-events:/init/campus-events:ro
+    healthcheck:
+      test: [CMD, pg_isready, --dbname=campus_events, --username=postgres]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: [start-dev]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-tmp}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-p}
+      KC_HOSTNAME: http://keycloak:8080
+      KC_HEALTH_ENABLED: true
+    ports:
+      - "8881:8080"
+    volumes:
+      - campus_events_keycloak_data:/opt/keycloak/data
+    healthcheck:
+      test: [CMD-SHELL, "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+    restart: unless-stopped
+
+  campus-events-api:
+    image: campus-events-api:local
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    env_file:
+      - ../../../.env
+    environment:
+      NODE_ENV: development
+      DB_PASSWORD: ${DB_PASSWORD:-p}
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:-p}
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./config.toml:/opt/app/dist/src/config/config.toml:ro
+    restart: unless-stopped
+
+volumes:
+  campus_events_pgdata:
+  campus_events_keycloak_data:
