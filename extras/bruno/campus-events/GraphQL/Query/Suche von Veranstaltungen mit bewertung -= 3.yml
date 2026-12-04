@@ -1,0 +1,58 @@
+info:
+  name: Suche von Veranstaltungen mit bewertung >= 3
+  type: graphql
+  seq: 7
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/graphql-response+json
+  body:
+    query: |-
+      query ($bewertung: Int = 3) {
+        buecher(input: {bewertung: $bewertung}) {
+          bewertung
+          titel {
+              titel
+          }
+        }
+      }
+    variables: |-
+      {
+        "bewertung": 3
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Body mit bewertung und titel', () => {
+          res.getBody()
+            .data
+            .buecher
+            .forEach(veranstaltung => {
+              const { bewertung, titel } = veranstaltung;
+              expect(bewertung).to.be.a('number').that.is.gte(3);
+              expect(titel.titel).to.be.a('string')
+            });
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: ^application\/graphql-response\+json(; charset=utf-8)?$
+    - expression: res.body.data.buecher
+      operator: isArray
+    - expression: res.body.data.buecher
+      operator: isNotEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

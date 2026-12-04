@@ -1,0 +1,29 @@
+info:
+  name: Ungültiges Bewertung XXX
+  type: http
+  seq: 19
+
+http:
+  method: GET
+  url: "{{restUrl}}?bewertung=XXX"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: bewertung
+      value: XXX
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

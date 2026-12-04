@@ -1,0 +1,54 @@
+info:
+  name: Teilstring "na" des Titels und Eintrittseintrittspreis <= 35.5
+  type: http
+  seq: 13
+
+http:
+  method: QUERY
+  url: "{{restUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "titel": "na",
+        "eintrittspreis": 45.5
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Body: Titel enthaelt "na", Eintrittseintrittspreis <= 45.5 und ID vorhanden', () => {
+          res.getBody()
+            .content
+            .forEach(veranstaltung => {
+              const { titel, eintrittspreis, id } = veranstaltung;
+              expect(titel.titel).to.be.a('string').that.includes('na');
+              expect(eintrittspreis).to.be.a('string');
+              const eintrittspreisNumber = Number(eintrittspreis);
+              expect(eintrittspreisNumber).to.be.lte(45.5);
+              expect(id).to.be.above(0);
+            });
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: ^application\/json(; charset=utf-8)?$
+    - expression: res.body.content
+      operator: isArray
+    - expression: res.body.content
+      operator: isNotEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
