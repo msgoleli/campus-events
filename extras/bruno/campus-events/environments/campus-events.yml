@@ -1,12 +1,12 @@
 name: campus-events
 variables:
   - name: clientId
-    value: javascript-client
+    value: campus-events-api-client
   - name: username
     value: admin
   - secret: true
     name: clientSecret
-    description: ""
+    description: Copy CLIENT_SECRET from the project .env file
   - secret: true
     name: password
-    description: ""
+    description: Enter CAMPUS_ADMIN_PASSWORD from the local .env file
