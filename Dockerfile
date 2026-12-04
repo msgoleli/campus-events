@@ -35,8 +35,7 @@
 # https://snyk.io/blog/10-best-practices-to-containerize-nodejs-web-applications-with-docker
 # https://cheatsheetseries.owasp.org/cheatsheets/NodeJS_Docker_Cheat_Sheet.html
 
-ARG NODE_VERSION_DHI=26.13.0-0 \
-    NODE_VERSION=26.13.0
+ARG NODE_VERSION=26.13.0
 # ---------------------------------------------------------------------------------------
 # S t a g e   d i s t
 # ---------------------------------------------------------------------------------------
@@ -64,7 +63,7 @@ RUN <<EOF
   # https://packages.debian.org/trixie/python3.13-minimal
   # https://packages.debian.org/trixie/python3.13-dev
   # https://packages.debian.org/trixie/build-essential
-  apt-get install --no-install-recommends --yes python3.13-minimal=3.13.5-2+deb13u5 python3.13-dev=3.13.5-2+deb13u5 build-essential=12.12 ca-certificates=20250419
+  apt-get install --no-install-recommends --yes python3.13-minimal python3.13-dev build-essential ca-certificates
   ln -s /usr/bin/python3.13 /usr/bin/python3
   ln -s /usr/bin/python3.13 /usr/bin/python
   update-ca-certificates
@@ -104,7 +103,7 @@ RUN <<EOF
   apt-get update
   apt-get upgrade --yes
 
-  apt-get install --no-install-recommends --yes python3.13-minimal=3.13.5-2+deb13u5 python3.13-dev=3.13.5-2+deb13u5 build-essential=12.12 ca-certificates=20250419
+  apt-get install --no-install-recommends --yes python3.13-minimal python3.13-dev build-essential ca-certificates
   ln -s /usr/bin/python3.13 /usr/bin/python3
   ln -s /usr/bin/python3.13 /usr/bin/python
   update-ca-certificates
@@ -128,16 +127,12 @@ EOF
 # ------------------------------------------------------------------------------
 # S t a g e   f i n a l
 # ------------------------------------------------------------------------------
-FROM dhi.io/node:${NODE_VERSION_DHI}-debian13 AS final
-
-# docker image inspect dhi.io/node:${NODE_VERSION_DHI}-debian13 --format '{{.Config.User}}'
-# $cid = docker create dhi.io/node:${NODE_VERSION_DHI}-debian13
-# docker export $cid | tar -xOf - etc/group
-# docker rm $cid
+FROM node:${NODE_VERSION}-trixie-slim AS final
 ARG NODE_UID=1000 \
     NODE_GID=1000
 
 WORKDIR /opt/app
+RUN mkdir -p /opt/app/log && chown ${NODE_UID}:${NODE_GID} /opt/app/log
 
 USER ${NODE_UID}:${NODE_GID}
 
@@ -149,14 +144,14 @@ COPY --from=dependencies --chown=${NODE_UID}: /home/node/node_modules ./node_mod
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=1 \
-  CMD ["sh", "-c", "wget -qO- http://localhost:3000/health/readiness/ | grep ok || wget -qO- --no-check-certificate https://localhost:3000/health/readiness/ | grep ok || exit 1"]
+  CMD ["sh", "-c", "wget -qO- http://127.0.0.1:3000/health/readiness/ >/dev/null || exit 1"]
 
 # Anzeige bei "docker inspect ..."
 # https://specs.opencontainers.org/image-spec/annotations
 # https://spdx.org/licenses
 LABEL org.opencontainers.image.title="campus-events-api" \
-  org.opencontainers.image.description="Campus Events API mit gehärtetem Node-Basis-Image" \
-  org.opencontainers.image.version="2026.12.1-hardened" \
+  org.opencontainers.image.description="Campus Events API auf Node.js und Debian trixie-slim" \
+  org.opencontainers.image.version="2026.12.1" \
   org.opencontainers.image.licenses="GPL-3.0-or-later" \
   org.opencontainers.image.authors="Musa <gomu1013@h-ka.de>"
 
