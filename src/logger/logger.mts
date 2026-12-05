@@ -22,12 +22,14 @@
 
 import { type PrettyOptions } from 'pino-pretty';
 import { getConfig } from '../config/config.mts';
+import { mkdir } from 'node:fs/promises';
 import { pino } from 'pino';
 import { resolve } from 'node:path';
 
 const config = await getConfig();
 const { dir, file, level, pretty } = config.log;
 const logFile = resolve(dir, file);
+await mkdir(dir, { recursive: true });
 
 // https://getpino.io
 // Log-Levels: fatal, error, warn, info, debug, trace
