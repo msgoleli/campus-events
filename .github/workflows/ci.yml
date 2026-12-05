@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 15
     env:
       DATABASE_URL: postgresql://campus_events:p@localhost:5432/campus_events
+      # Unit tests load application config but never authenticate against Keycloak.
+      CLIENT_SECRET: ci-test-only-0123456789012345678901234567890123456789012345678901234567890123456789abc
     steps:
       - name: Check out source
         uses: actions/checkout@v4
