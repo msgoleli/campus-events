@@ -20,10 +20,10 @@ import { getConfig } from '../../config/config.mts';
 import { getLogger } from '../../logger/logger.mts';
 
 const config = await getConfig();
-const { audience, clientId, host, https, port, realm } = config.keycloak;
-const schema = https ? 'https' : 'http';
-const issuer = `${schema}://${host}:${port}/realms/${realm}`;
-const jwksUri = `${issuer}/protocol/openid-connect/certs`;
+const { audience, clientId, host, https, issuerUrl, port, realm } = config.keycloak;
+const schema: 'https' | 'http' = https ? 'https' : 'http';
+const issuer: string = issuerUrl ?? `${schema}://${host}:${port}/realms/${realm}`;
+const jwksUri = `${schema}://${host}:${port}/realms/${realm}/protocol/openid-connect/certs`;
 const jwks = createRemoteJWKSet(new URL(jwksUri));
 const algorithms = ['RS256'];
 
