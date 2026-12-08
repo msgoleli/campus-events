@@ -17,7 +17,7 @@ Projektorganisation bereitstellen.
 | Erledigt | API-Client-Sammlung | Bruno-Anfragen für REST, GraphQL und Keycloak |
 | Erledigt | Lasttest | Grafana-k6-Skript und Ausführungsanleitung |
 | Erledigt | Zeiterfassung | Excel-Zeitlog mit automatischer Stundensumme |
-| Eingerichtet | Continuous Integration | GitHub Actions prüft Oxfmt, Oxlint, TypeScript und Unit-Tests; erster Lauf steht noch aus |
+| Erledigt | Continuous Integration | GitHub Actions prüft Drizzle-Schema, Oxfmt, Oxlint, TypeScript und Unit-Tests; Lauf `3926d8e` war erfolgreich |
 | Offen | GitHub Projects Board | Board mit den Arbeitspaketen erstellen und diesem Repository zuordnen |
 | Offen | Abgabeprüfung | API-Dokumentation, Architekturdiagramme und Projektboard gemeinsam durchsehen |
 
